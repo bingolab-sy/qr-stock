@@ -439,6 +439,8 @@ body.cam-on .wrap{overflow:hidden}
 }
 .lens-chip.on{background:var(--blue-soft);border-color:#cfdffb;color:var(--blue)}
 .lens-empty{font-size:11.5px;color:#98a1af;font-weight:700}
+.lens-note{font-size:11.5px;color:#5b6472;line-height:1.5;margin:-2px 2px 10px}
+.lens-note b{color:#111827}
 .cam-settings .btn-row{margin-top:8px}
 .macro-box{background:#f7f9fc;border:1px solid #e7ecf3;border-radius:12px;padding:10px;margin:2px 0 8px}
 .macro-note{font-size:11.5px;color:#5b6472;line-height:1.5;margin-bottom:8px}
@@ -758,6 +760,7 @@ table.mini tr:last-child td{border-bottom:0}
         </div>
         <div class="set-line col"><span>렌즈 선택 (후면 카메라 여러 개 · 접사는 초광각)</span></div>
         <div class="lens-list" id="lensList"></div>
+        <div class="lens-note" id="lensDefaultNote"></div>
         <div class="set-line col"><span>근접 초점(매크로) · 아주 가까운 라벨</span></div>
         <div class="macro-box">
           <div class="macro-note" id="macroNote">이 기기가 근접 초점 직접 제어를 지원하면 아래 슬라이더로 가장 가까운 초점을 잡을 수 있습니다. 지원하지 않으면 자동 초점으로 동작합니다.</div>
@@ -10988,7 +10991,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     worker: '',
     entries: [],
     master: Object.create(null),
-    settings: { autoNext: true, plusOne: false, sound: true, vibe: true, lastLoc: '', defaultZoom: 0 },
+    settings: { autoNext: true, plusOne: false, sound: true, vibe: true, lastLoc: '', defaultZoom: 0, lensId: '', lensIdx: 0 },
     current: null,
     qtyTouched: false,
     listMode: 'rows',
@@ -11001,7 +11004,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     camera: {
       stream: null, track: null, running: false, timer: null, detector: null,
       zoom: 1, hwZoom: false, hwValue: null, digZoom: 1, autoZoomed: false, zoomInit: false,
-      facing: 'environment', deviceId: '', devices: [],
+      facing: 'environment', deviceId: '', devices: [], lensTried: [], lensFailedId: '',
       lastCode: '', lastAt: 0, lastDetAt: 0, startAt: 0, torch: false, tick: 0, loopToken: 0, requireGone: false,
       busy: false, detFail: 0, focusTimer: null, lastFocusAt: 0,
       focusPoint: { x: 0.5, y: 0.5 }, manualFocus: null, macro: false, nearFlag: false, tapWarned: false
@@ -11027,6 +11030,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             }));
           }
           if (o.settings) Object.assign(state.settings, o.settings);
+          state.settings.lensId = safeStr(state.settings.lensId);
+          state.settings.lensIdx = Math.max(0, parseInt(state.settings.lensIdx, 10) || 0);
         }
       }
       const mraw = localStorage.getItem(LS_MASTER);
@@ -12031,6 +12036,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     renderLastSaved();
     resetNearHint();
     cam.zoomInit = false;            // 열 때마다 자동 최적 배율로 시작
+    cam.lensTried = [];              // 이번에 자동으로 시도한 렌즈(한 번만 전환)
+    cam.lensFailedId = '';
     cam.focusPoint = { x: 0.5, y: 0.5 };
     cam.tapWarned = false;
     if (suppressCode) {
@@ -12096,6 +12103,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       updateCamInfo();
       return;
     }
+    // 저장해 둔 기본 렌즈가 있으면 처음부터 그 렌즈로 연다 (다음 실행부터 한 번에 렌즈 2/2)
+    if (!cam.deviceId && state.settings.lensId && state.settings.lensId !== cam.lensFailedId) cam.deviceId = safeStr(state.settings.lensId);
     // 고해상도(1080p 이상) + 후면 + 연속 오토포커스를 우선 요청하고, 실패하면 단계적으로 낮춘다.
     const tries = [];
     if (cam.deviceId) {
@@ -12110,7 +12119,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         break;
       } catch (err) {
         lastErr = err;
-        if (tries[i].video && tries[i].video.deviceId) cam.deviceId = '';
+        if (tries[i].video && tries[i].video.deviceId) { cam.lensFailedId = cam.deviceId; cam.deviceId = ''; }
       }
     }
     if (!stream) { handleCamError(lastErr); return; }
@@ -12134,8 +12143,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     updateCamInfo();
     renderLensBadge();
     initDetector();
-    listCameras();
     startLoop();
+    await listCameras();
+    await autoSelectLens();   // 후면 렌즈 여러 개면 기본 2번째(렌즈 2/2)로
     // 기기 워밍업 뒤 한 번 더 연속 초점을 걸어 준다 (삼성 인터넷에서 첫 초점이 흐린 경우 보정)
     cam.focusTimer = setTimeout(() => { if (cam.running) applyContinuousFocus(true); }, 1200);
   }
@@ -12718,6 +12728,16 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       const nm = lensName(d, i);
       return `<button class="lens-chip${on ? ' on' : ''}" data-lens="${esc(d.id)}" title="${esc(deviceLabel(d, i))}">${i + 1}. ${esc(nm)}</button>`;
     }).join('');
+    const note = $('#lensDefaultNote');
+    if (note) {
+      const saved = safeStr(state.settings.lensId);
+      const si = saved ? list.findIndex((d) => d.id === saved) : -1;
+      note.innerHTML = list.length > 1
+        ? (si >= 0
+          ? `기본 렌즈 <b>${si + 1}. ${esc(lensName(list[si], si))}</b> · 다음에도 이 렌즈로 열립니다`
+          : `기본은 <b>2번째 후면 렌즈</b>로 열립니다 · 하나를 고르면 다음에도 그 렌즈로 열립니다`)
+        : '이 브라우저는 후면 렌즈를 1개만 제공합니다.';
+    }
   }
 
   async function switchLens() {
@@ -12732,13 +12752,62 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     toast('이 브라우저는 후면 렌즈를 1개만 씁니다 · 2x로 당기거나 📷 기본 카메라 촬영을 쓰세요.', { ms: 3200 });
   }
 
-  async function pickLens(id) {
+  async function pickLens(id, opts) {
     if (!id) return;
+    const prevId = state.settings.lensId, prevIdx = state.settings.lensIdx;
     cam.deviceId = id;
     const d = cam.devices.filter((x) => x.id === id)[0];
     const L = ((d && d.label) || '').toLowerCase();
     cam.facing = /front|user|전면/.test(L) ? 'user' : 'environment';
+    saveLensPref(id);           // 먼저 저장한다 — 자동 선택이 예전 렌즈로 되돌리지 않게
     await startStream();
+    if (cam.deviceId !== id) {  // 실제로 열리지 않았으면 저장을 되돌리고 기본 렌즈로 계속
+      state.settings.lensId = prevId;
+      state.settings.lensIdx = prevIdx;
+      save();
+      return;
+    }
+    if (opts && opts.auto) {
+      const list = rearDevices();
+      toast(`렌즈 ${lensIndex() + 1}/${list.length} 로 시작했어요 · 초점이 잘 맞는 렌즈입니다`, { ms: 2600 });
+    }
+  }
+
+  /* 선택한 후면 렌즈를 저장한다 (deviceId 는 브라우저가 바뀌어도 유지되고, 순서도 함께 남겨 둔다) */
+  function saveLensPref(id) {
+    const list = rearDevices();
+    const i = list.findIndex((d) => d.id === id);
+    if (i < 0) return;               // 후면 렌즈가 아니면 기본 렌즈로 저장하지 않는다
+    if (state.settings.lensId === id && state.settings.lensIdx === i + 1) return;
+    state.settings.lensId = safeStr(id);
+    state.settings.lensIdx = i + 1;
+    save();
+  }
+
+  /* 후면 카메라가 2개 이상이면 기본 시작 렌즈는 2번째(렌즈 2/2) — 실기기에서 초점이 가장 잘 맞는다.
+     최초 권한 허용 전에는 deviceId 가 비어 있어 스트림을 먼저 열고, 목록이 2개 이상이면 즉시 2번째로 바꾼다. */
+  async function autoSelectLens() {
+    const list = rearDevices();
+    if (list.length < 2) return false;               // 후면이 하나면 그대로 쓴다
+    const ok = (d) => !!(d && d.id !== cam.lensFailedId);   // 이번에 열지 못한 렌즈는 후보에서 뺀다
+    const saved = safeStr(state.settings.lensId);
+    let target = null;
+    if (saved) {
+      let i = list.findIndex((d) => d.id === saved);
+      // 브라우저 저장이 초기화되어 deviceId 가 바뀌어도, 저장해 둔 순서로 같은 렌즈를 연다
+      if (i < 0 && state.settings.lensIdx >= 1 && state.settings.lensIdx <= list.length) i = state.settings.lensIdx - 1;
+      if (i >= 0 && ok(list[i])) target = list[i];
+    }
+    if (!target && ok(list[1])) target = list[1];    // 저장한 렌즈가 없거나 못 열면 → 2번째 후면 렌즈
+    if (!target) return false;
+    if (cam.deviceId === target.id) {
+      if (state.settings.lensId !== target.id) saveLensPref(target.id);   // 이미 2번째로 열렸으면 그 선택을 기억
+      return false;
+    }
+    if (cam.lensTried.indexOf(target.id) >= 0) return false;   // 이번 실행에서 이미 시도한 렌즈
+    cam.lensTried.push(target.id);
+    await pickLens(target.id, { auto: true });
+    return true;
   }
 
   /* ---------------- 카메라 UI ---------------- */
@@ -13278,11 +13347,11 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     sharpness: () => centerSharpness(),
     camera: () => ({
       running: cam.running, zoom: cam.zoom, hwZoom: cam.hwZoom, hwValue: cam.hwValue, digZoom: cam.digZoom,
-      lensIndex: lensIndex() + 1, lensCount: rearDevices().length, deviceId: cam.deviceId,
+      lensIndex: lensIndex() + 1, lensCount: rearDevices().length, deviceId: cam.deviceId, savedLensId: state.settings.lensId, savedLensIdx: state.settings.lensIdx,
       focusPoint: cam.focusPoint, manualFocus: cam.manualFocus, focusMode: (settingsOf() || {}).focusMode || '',
       zoomInit: cam.zoomInit, defaultZoom: Number(state.settings.defaultZoom) || 0
     }),
-    version: '1.2.0'
+    version: '1.3.0'
   };
 })();
 </script>
