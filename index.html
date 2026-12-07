@@ -197,6 +197,11 @@ input{font-family:inherit}
   box-shadow:0 -10px 26px rgba(16,24,40,.12);
 }
 body.keypad-on .main{padding-bottom:calc(430px + var(--safe-b))}
+/* 키패드가 올라온 동안에는 페이지 전체가 흔들리지 않고 .main 안에서만 스크롤 */
+body.keypad-on{overflow:hidden;height:100vh;height:100dvh}
+body.keypad-on .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.keypad-on .app-header,body.keypad-on .tabs{flex:none}
+body.keypad-on .main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .keypad{
   display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:48px;gap:6px;
   margin:0 -14px;padding:4px 14px calc(10px + var(--safe-b));
@@ -261,64 +266,91 @@ body.keypad-on .main{padding-bottom:calc(430px + var(--safe-b))}
 /* ---------- camera screen ---------- */
 .camera-screen{
   position:fixed;inset:0;z-index:60;background:var(--bg);
+  height:100vh;height:100dvh;max-height:100dvh;
   display:flex;flex-direction:column;overflow:hidden;
 }
+body.cam-on{overflow:hidden;height:100vh;height:100dvh}
+body.cam-on .wrap{overflow:hidden}
 .camera-screen .app-header{flex:none}
-.cam-scroll{flex:1;overflow-y:auto;padding:12px 14px calc(16px + var(--safe-b));-webkit-overflow-scrolling:touch}
-.cam-card{padding:12px}
+.cam-scroll{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:8px 12px calc(10px + var(--safe-b));
+}
+.cam-card{padding:10px;margin-bottom:8px}
 .video-wrap{
   position:relative;background:#12161d;border-radius:16px;overflow:hidden;
-  height:min(46vh,380px);min-height:230px;
+  height:clamp(200px,36dvh,300px);min-height:0;
 }
-.video-wrap video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s ease}
-.video-wrap::after{content:'';position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,12,18,.42),rgba(8,12,18,.10) 26%,rgba(8,12,18,.10) 72%,rgba(8,12,18,.46))}
+.video-wrap video{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%;transition:transform .18s ease}
 .cam-focus-hint{
-  position:absolute;z-index:2;left:10px;top:10px;background:rgba(9,12,17,.62);color:#e8edf6;
+  position:absolute;z-index:6;left:10px;top:10px;background:rgba(9,12,17,.62);color:#e8edf6;
   border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;backdrop-filter:blur(3px);
 }
+/* 가이드 네모: 안쪽은 투명(선명), 바깥만 살짝 어둡게 */
 .guide{
-  position:absolute;z-index:2;left:50%;top:52%;transform:translate(-50%,-50%);
-  width:min(60%,212px);aspect-ratio:1;border:2px dashed #3f8cff;border-radius:14px;
-  display:flex;align-items:center;justify-content:center;text-align:center;
-  color:#e3ecfb;font-size:12.5px;line-height:1.45;font-weight:600;
-  pointer-events:none;background:rgba(9,14,22,.34);backdrop-filter:blur(1.5px);
+  position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);
+  height:min(68%,205px);width:auto;aspect-ratio:1;
+  border:2.5px dashed #4c94ff;border-radius:16px;
+  pointer-events:none;
+  box-shadow:0 0 0 200vmax rgba(6,10,16,.52);
 }
-.guide span{opacity:.95;text-shadow:0 1px 4px rgba(0,0,0,.55)}
+.guide::after{
+  content:'';position:absolute;inset:-1px;border-radius:15px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.focus-ring{
+  position:absolute;z-index:4;left:50%;top:50%;width:86px;height:86px;margin:-43px 0 0 -43px;
+  border:2px solid #8fd0ff;border-radius:50%;opacity:0;pointer-events:none;
+}
+.focus-ring.on{animation:fo .55s ease}
+@keyframes fo{0%{opacity:.95;transform:scale(1.28)}100%{opacity:0;transform:scale(.7)}}
 .zoom-pill{
-  position:absolute;z-index:2;left:50%;bottom:10px;transform:translateX(-50%);
+  position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);
   display:flex;gap:2px;background:rgba(9,12,17,.72);border-radius:999px;padding:3px;
 }
-.zoom-pill button{color:#cfd8e6;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px}
+.zoom-pill button{color:#cfd8e6;font-size:11.5px;font-weight:800;padding:5px 10px;border-radius:999px}
 .zoom-pill button.active{background:var(--blue);color:#fff}
 .torch-chip{
-  position:absolute;z-index:2;right:10px;top:8px;background:rgba(9,12,17,.62);color:#ffe9a8;
+  position:absolute;z-index:6;right:10px;top:8px;background:rgba(9,12,17,.62);color:#ffe9a8;
   border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;
 }
 .torch-chip.on{background:#f5c445;color:#2c2100}
-.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
 .cam-flash.on{animation:flash .28s ease}
 @keyframes flash{0%{opacity:.75}100%{opacity:0}}
-.cam-actions{display:flex;gap:8px;margin-top:10px}
-.cam-actions .btn-blue{flex:1;height:50px;font-size:16px;border-radius:13px}
-.cam-actions .btn-gray{height:50px;padding:0 14px;font-size:14.5px}
-.cam-actions .btn-pink{height:50px;font-size:14.5px;padding:0 14px}
+.cam-actions{display:flex;gap:8px;margin-top:8px}
+.cam-actions .btn-blue{flex:1;height:46px;font-size:15.5px;border-radius:12px}
+.cam-actions .btn-gray{height:46px;padding:0 13px;font-size:14px}
+.cam-actions .btn-pink{height:46px;font-size:14px;padding:0 13px}
 .cam-fold{
   width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:#f4f6f9;border-radius:11px;padding:11px 12px;margin-top:10px;
-  font-size:11.5px;color:#79818f;font-weight:700;text-align:left;
+  background:#f4f6f9;border-radius:11px;padding:9px 11px;margin-top:8px;
+  font-size:11px;color:#79818f;font-weight:700;text-align:left;
 }
 .cam-fold b{color:var(--blue);font-weight:800;font-size:12px;flex:none}
 .cam-settings{border-top:1px dashed #e3e7ee;margin-top:10px;padding-top:10px}
 .set-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px;font-size:12.5px;color:#6b7280}
-.set-line b{color:#111827;font-weight:800;font-size:12.5px;text-align:right}
+.set-line.col{justify-content:flex-start;padding-bottom:2px}
+.set-line>span{flex:none;white-space:nowrap}
+.set-line b{color:#111827;font-weight:800;font-size:12.5px;text-align:right;max-width:70%;overflow-wrap:anywhere}
+.set-line i{font-style:normal;font-weight:800;color:var(--blue);margin-left:4px}
 .set-line input[type=range]{width:52%;accent-color:var(--blue)}
+.set-switches{display:flex;gap:6px;flex-wrap:wrap;padding:2px 2px 4px}
+.lens-list{display:flex;gap:6px;flex-wrap:wrap;padding:2px 2px 8px}
+.lens-chip{
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border:1px solid #e2e6ed;background:#f7f9fc;border-radius:999px;padding:6px 10px;
+  font-size:11px;font-weight:800;color:#5b6472;
+}
+.lens-chip.on{background:var(--blue-soft);border-color:#cfdffb;color:var(--blue)}
+.lens-empty{font-size:11.5px;color:#98a1af;font-weight:700}
 .cam-settings .btn-row{margin-top:8px}
 .cam-error{margin-top:10px;background:#fff7ed;border:1px solid #fde6c7;border-radius:12px;padding:12px}
 .cam-error-title{font-size:13.5px;font-weight:800;color:#9a5b00}
 .cam-error-body{font-size:12px;color:#7a5a22;line-height:1.55;margin:4px 0 10px}
-.manual-card{padding:12px;display:flex;gap:8px;align-items:center}
-.manual-card .input{height:48px;font-size:15.5px}
-.manual-card .btn-navy{height:48px;min-width:70px;font-size:15.5px}
+.manual-card{padding:10px;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.manual-card .input{height:44px;font-size:15px}
+.manual-card .btn-navy{height:44px;min-width:66px;font-size:15px}
 .last-saved{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   background:var(--mint);border:1px solid #c6ecda;border-radius:13px;padding:13px 14px;
@@ -326,7 +358,8 @@ body.keypad-on .main{padding-bottom:calc(430px + var(--safe-b))}
 }
 .last-saved .link{color:#0c8a4d;text-decoration:underline;font-size:13px;flex:none}
 .last-saved .ls-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cam-tip{font-size:11.5px;color:#9aa2af;text-align:center;padding:10px 6px 0;line-height:1.5}
+.cam-tip{font-size:11px;color:#9aa2af;text-align:center;padding:6px 6px 2px;line-height:1.45}
+.cam-tip b{color:#6b7b93}
 
 /* ---------- snackbar ---------- */
 .snackbar{
@@ -508,7 +541,7 @@ table.mini tr:last-child td{border-bottom:0}
         <div class="note">브라우저 기록을 지우거나 시크릿 모드로 열면 저장된 실사가 사라집니다. 마치기 전에 엑셀 저장을 권장합니다.</div>
       </div>
 
-      <div class="version-line" id="versionLine">QR 재고 실사 · 로컬 저장 전용</div>
+      <div class="version-line" id="versionLine">QR 재고 실사 · 로컬 저장 전용 · v1.1</div>
     </section>
   </main>
 
@@ -570,10 +603,12 @@ table.mini tr:last-child td{border-bottom:0}
       <div class="card cam-card">
         <div class="video-wrap" id="videoWrap">
           <video id="camVideo" playsinline autoplay muted></video>
-          <div class="cam-focus-hint" id="camFocusHint">화면을 터치하면 초점 재조정</div>
-          <div class="guide" id="guide"><span>작은 QR을<br>네모 안에 맞춰세요</span></div>
+          <div class="cam-focus-hint" id="camFocusHint">네모 안에 맞추기 · 터치 = 초점</div>
+          <div class="guide" id="guide"></div>
+          <div class="focus-ring" id="focusRing" aria-hidden="true"></div>
           <div class="zoom-pill" id="zoomPill">
             <button data-zoom="1" class="active">1x</button>
+            <button data-zoom="1.5">1.5x</button>
             <button data-zoom="2">2x</button>
             <button data-zoom="3">3x</button>
           </div>
@@ -605,13 +640,22 @@ table.mini tr:last-child td{border-bottom:0}
           <div class="set-line"><span>카메라</span><b id="camInfo">확인 중…</b></div>
           <div class="set-line"><span>해상도</span><b id="camRes">-</b></div>
           <div class="set-line"><span>초점 방식</span><b id="camFocusMode">-</b></div>
+          <div class="set-line"><span>인식 방식</span><b id="camEngine">-</b></div>
           <div class="btn-row wrapx">
             <button class="btn-gray sm" data-act="focus">🎯 초점 재조정</button>
             <button class="btn-gray sm" data-act="switch-lens">🔄 렌즈 전환</button>
             <button class="btn-gray sm" data-act="torch">🔦 플래시</button>
           </div>
-          <div class="set-line"><span>배율</span><input type="range" id="zoomRange" min="1" max="3" step="0.5" value="1"></div>
+          <div class="set-line col"><span>렌즈 선택 (후면 카메라 여러 개)</span></div>
+          <div class="lens-list" id="lensList"></div>
+          <div class="set-line"><span>배율 <i id="camZoomMode">원래 화면</i></span><input type="range" id="zoomRange" min="1" max="3" step="0.5" value="1"></div>
+          <div class="set-line col"><span>인식 알림</span></div>
+          <div class="set-switches">
+            <button class="mini-switch" id="swSoundCam" role="switch" aria-checked="true"><span class="sw-dot"></span>삑 소리</button>
+            <button class="mini-switch" id="swVibeCam" role="switch" aria-checked="true"><span class="sw-dot"></span>진동</button>
+          </div>
           <div class="btn-row wrapx">
+            <button class="btn-gray sm" data-act="native-photo">📷 기기 카메라로 고화질 촬영</button>
             <button class="btn-gray sm" data-act="qr-file">🖼 QR 이미지 파일로 인식</button>
           </div>
           <div class="note">HTTPS에서만 카메라가 열립니다. 권한을 거부했다면 주소창 자물쇠 → 카메라 허용으로 바꿔 주세요. 사진은 저장·전송하지 않습니다.</div>
@@ -628,7 +672,7 @@ table.mini tr:last-child td{border-bottom:0}
         <button class="link" data-act="reopen-last">다시 열기</button>
       </div>
 
-      <div class="cam-tip" id="camTip">QR이 잘 안 읽히면 네모 안에 맞추고 잠시 멈춰 주세요.</div>
+      <div class="cam-tip" id="camTip">15~20cm 띄우고 비추면 초점이 잘 맞아요 · 작은 QR은 <b>2x</b> · 스치기만 해도 인식됩니다.</div>
     </div>
   </section>
 
@@ -651,9 +695,12 @@ table.mini tr:last-child td{border-bottom:0}
   </div>
 
   <input type="file" id="qrImageInput" accept="image/*" hidden>
+  <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
   <input type="file" id="masterInput" accept=".xlsx,.xls,.csv" hidden>
   <input type="file" id="mergeInput" accept=".xlsx,.xls" multiple hidden>
   <canvas id="workCanvas" hidden></canvas>
+  <canvas id="detCanvas" hidden></canvas>
+  <canvas id="stillCanvas" hidden></canvas>
 </div>
 
 <script>(function webpackUniversalModuleDefinition(root, factory) {
@@ -10838,8 +10885,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     pendingMerge: null,
     camera: {
       stream: null, track: null, running: false, timer: null, detector: null,
-      zoom: 1, hwZoom: false, facing: 'environment', lastCode: '', lastAt: 0,
-      torch: false, tick: 0, loopToken: 0, requireGone: false
+      zoom: 1, hwZoom: false, facing: 'environment', deviceId: '', devices: [],
+      lastCode: '', lastAt: 0, torch: false, tick: 0, loopToken: 0, requireGone: false,
+      busy: false, detFail: 0, focusTimer: null, lastFocusAt: 0
     }
   };
 
@@ -10943,31 +10991,60 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   /* ---------------- sound / vibration ---------------- */
   let actx = null;
+  let audioUnlocked = false;
+
   function audioCtx() {
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       if (!actx) actx = new AC();
-      if (actx.state === 'suspended') actx.resume();
+      if (actx.state === 'suspended') { try { actx.resume(); } catch (e) { /* ignore */ } }
       return actx;
     } catch (e) { return null; }
+  }
+  // 모바일 브라우저 자동재생 정책: 버튼 탭 같은 사용자 제스처 안에서 AudioContext 를 깨워 둔다.
+  function unlockAudio() {
+    if (audioUnlocked && actx && actx.state === 'running') return;
+    const ctx = audioCtx();
+    if (!ctx) return;
+    try {
+      if (ctx.state === 'suspended') ctx.resume().then(() => { audioUnlocked = ctx.state === 'running'; }).catch(() => { });
+      else audioUnlocked = ctx.state === 'running';
+    } catch (e) { /* ignore */ }
+    try {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const s = ctx.createBufferSource();
+      s.buffer = b; s.connect(ctx.destination); s.start(0);
+    } catch (e) { /* ignore */ }
+  }
+  function tone(ctx, freq, at, dur, vol, type) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, at);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.exponentialRampToValueAtTime(vol, at + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(at); o.stop(at + dur + 0.02);
   }
   function beep(bad) {
     if (!state.settings.sound) return;
     const ctx = audioCtx(); if (!ctx) return;
     try {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = bad ? 320 : 1050;
-      g.gain.setValueAtTime(0.0001, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.09);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + 0.1);
+      const t0 = ctx.currentTime + 0.002;
+      if (bad) {
+        tone(ctx, 300, t0, 0.13, 0.15, 'triangle');
+        tone(ctx, 210, t0 + 0.12, 0.15, 0.13, 'triangle');
+      } else {
+        // 인식 성공: 깔끔한 "삑" — 1200Hz → 1600Hz 짧은 두 음
+        tone(ctx, 1200, t0, 0.055, 0.22, 'triangle');
+        tone(ctx, 1600, t0 + 0.055, 0.085, 0.2, 'triangle');
+      }
     } catch (e) { /* ignore */ }
   }
-  function vibe() {
+  function vibe(pattern) {
     if (!state.settings.vibe) return;
-    try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) { /* ignore */ }
+    try { if (navigator.vibrate) navigator.vibrate(pattern || 18); } catch (e) { /* ignore */ }
   }
 
   /* ---------------- snackbar / modal ---------------- */
@@ -11172,7 +11249,8 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const map = [
       ['#swAutoNext', 'autoNext'], ['#swAutoNext2', 'autoNext'],
       ['#swPlusOne', 'plusOne'], ['#swPlusOne2', 'plusOne'],
-      ['#swSound', 'sound'], ['#swVibe', 'vibe']
+      ['#swSound', 'sound'], ['#swVibe', 'vibe'],
+      ['#swSoundCam', 'sound'], ['#swVibeCam', 'vibe']
     ];
     map.forEach(([sel, k]) => {
       const el = $(sel);
@@ -11774,6 +11852,9 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   /* ---------------- camera ---------------- */
   const cam = state.camera;
+  const DETECT_MS = 90;      // BarcodeDetector(하드웨어) 스캔 간격
+  const DETECT_ROI_EVERY = 4; // 몇 틱마다 가이드 박스(ROI)도 감지기에 넘길지
+  const JSQR_MS = 165;       // jsQR(소프트웨어) 폴백 간격
   let camLoopToken = 0;
 
   function camSupported() {
@@ -11782,7 +11863,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   async function openCamera(suppressCode) {
     if (!state.worker) { openWorkerModal(true); return; }
-    audioCtx();
+    unlockAudio();
     $('#cameraView').hidden = false;
     document.body.classList.add('cam-on');
     document.body.classList.remove('keypad-on');
@@ -11808,14 +11889,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function stopStream() {
     cam.running = false;
     camLoopToken++;
+    cam.busy = false;
+    cam.tick = 0;
     if (cam.timer) { clearTimeout(cam.timer); cam.timer = null; }
+    if (cam.focusTimer) { clearTimeout(cam.focusTimer); cam.focusTimer = null; }
     if (cam.stream) {
       try { cam.stream.getTracks().forEach((t) => t.stop()); } catch (e) { /* ignore */ }
       cam.stream = null;
     }
     cam.track = null;
+    cam.hwZoom = false;
     const v = $('#camVideo');
     try { v.srcObject = null; } catch (e) { /* ignore */ }
+    try { v.style.transform = 'none'; } catch (e) { /* ignore */ }
   }
 
   function setCamError(title, body) {
@@ -11835,25 +11921,80 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       updateCamInfo();
       return;
     }
+    // 고해상도(1080p 이상) + 후면 + 연속 오토포커스를 우선 요청하고, 실패하면 단계적으로 낮춘다.
+    const tries = [];
+    if (cam.deviceId) {
+      tries.push({ audio: false, video: { deviceId: { exact: cam.deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } });
+    }
+    tries.push({ audio: false, video: { facingMode: { ideal: cam.facing }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } });
+    tries.push({ audio: false, video: { facingMode: { ideal: cam.facing } } });
+    let stream = null, lastErr = null;
+    for (let i = 0; i < tries.length; i++) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia(tries[i]);
+        break;
+      } catch (err) {
+        lastErr = err;
+        if (tries[i].video && tries[i].video.deviceId) cam.deviceId = '';
+      }
+    }
+    if (!stream) { handleCamError(lastErr); return; }
+    cam.stream = stream;
+    cam.track = stream.getVideoTracks()[0];
+    const v = $('#camVideo');
+    v.srcObject = stream;
+    try { await v.play(); } catch (e) { /* autoplay muted usually works */ }
+    setCamError(null);
+    cam.running = true;
+    cam.hwZoom = false;
+    await boostResolution();
+    await applyContinuousFocus(true);
+    await setZoom(cam.zoom, true);
+    updateCamInfo();
+    initDetector();
+    listCameras();
+    startLoop();
+    // 기기 워밍업 뒤 한 번 더 연속 초점을 걸어 준다 (삼성 인터넷에서 첫 초점이 흐린 경우 보정)
+    cam.focusTimer = setTimeout(() => { if (cam.running) applyContinuousFocus(true); }, 1200);
+  }
+
+  async function boostResolution() {
+    const t = cam.track;
+    if (!t || !t.getCapabilities) return;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: cam.facing }, width: { ideal: 1920 }, height: { ideal: 1080 } }
-      });
-      cam.stream = stream;
-      cam.track = stream.getVideoTracks()[0];
-      const v = $('#camVideo');
-      v.srcObject = stream;
-      try { await v.play(); } catch (e) { /* autoplay muted usually works */ }
-      setCamError(null);
-      cam.running = true;
-      cam.hwZoom = false;
-      await setZoom(cam.zoom, true);
-      updateCamInfo();
-      initDetector();
-      startLoop();
-    } catch (err) {
-      handleCamError(err);
+      const cap = t.getCapabilities() || {};
+      const s = t.getSettings ? t.getSettings() : {};
+      const maxW = (cap.width && cap.width.max) || 1920;
+      const maxH = (cap.height && cap.height.max) || 1080;
+      const curW = s.width || 0;
+      if (curW && curW >= Math.min(1280, maxW)) return; // 이미 충분
+      await t.applyConstraints({ width: { ideal: Math.min(2560, maxW) }, height: { ideal: Math.min(1440, maxH) } });
+    } catch (e) { /* ignore */ }
+  }
+
+  async function applyContinuousFocus(silent) {
+    const t = cam.track;
+    if (!t || !t.getCapabilities) return false;
+    const cap = t.getCapabilities() || {};
+    const modes = cap.focusMode || [];
+    const adv = [];
+    if (modes.indexOf('continuous') >= 0) adv.push({ focusMode: 'continuous' });
+    if (cap.pointsOfInterest) adv.push({ pointsOfInterest: [{ x: 0.5, y: 0.5 }] });
+    if (!adv.length) return false;
+    try {
+      await t.applyConstraints({ advanced: adv });
+      cam.lastFocusAt = Date.now();
+      if (!silent) updateCamInfo();
+      return true;
+    } catch (e) {
+      try {
+        if (modes.indexOf('continuous') >= 0) {
+          await t.applyConstraints({ focusMode: 'continuous' });
+          cam.lastFocusAt = Date.now();
+          return true;
+        }
+      } catch (e2) { /* ignore */ }
+      return false;
     }
   }
 
@@ -11873,6 +12014,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   function initDetector() {
     cam.detector = null;
+    cam.detFail = 0;
     try {
       if ('BarcodeDetector' in window) {
         const BD = window.BarcodeDetector;
@@ -11887,48 +12029,134 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     } catch (e) { cam.detector = null; }
   }
 
+  /* 스캔 루프: BarcodeDetector 는 90ms 간격(캔버스 복사 없이 video 직접),
+     jsQR 은 감지기가 없거나 연속 실패할 때만 165ms 간격으로 재사용 캔버스 1개에서 실행. */
   function startLoop() {
     const token = ++camLoopToken;
+    cam.busy = false;
+    cam.tick = 0;
     const tick = async () => {
       if (!cam.running || token !== camLoopToken) return;
       const v = $('#camVideo');
-      if (!document.hidden && v.readyState >= 2 && v.videoWidth) {
+      if (!cam.busy && !document.hidden && v.readyState >= 2 && v.videoWidth) {
+        cam.busy = true;
         cam.tick++;
-        try {
-          const raw = await detectOnce(v);
-          if (!raw) cam.requireGone = false;
-          else if (!(cam.requireGone && KEY(parsePayload(raw).code) === cam.lastCode)) handleDetected(raw, 'stream');
-        } catch (e) { /* ignore frame errors */ }
+        let raw = null;
+        try { raw = await detectFrame(v); } catch (e) { raw = null; }
+        cam.busy = false;
+        if (raw) {
+          if (!(cam.requireGone && KEY(parsePayload(raw).code) === cam.lastCode)) handleDetected(raw, 'stream');
+        } else {
+          cam.requireGone = false;
+        }
       }
-      if (cam.running && token === camLoopToken) cam.timer = setTimeout(tick, 150);
+      if (!cam.running || token !== camLoopToken) return;
+      cam.timer = setTimeout(tick, cam.detector ? DETECT_MS : JSQR_MS);
     };
     tick();
   }
 
-  async function detectOnce(video) {
+  async function detectFrame(video) {
+    // 1) 기기 하드웨어 감지기 — video 를 그대로 넘긴다 (캔버스 복사 없음)
     if (cam.detector) {
       try {
         const found = await cam.detector.detect(video);
-        if (found && found.length && found[0].rawValue) return found[0].rawValue;
-      } catch (e) { /* fall back */ }
-      if (cam.tick % 3 !== 0) return null;
+        cam.detFail = 0;
+        if (found && found.length) {
+          for (let i = 0; i < found.length; i++) if (found[i].rawValue) return found[i].rawValue;
+        }
+        // 가끔은 가이드 박스(ROI)만 넘겨 작은 QR 을 감지기에 더 크게 보여 준다 (drawImage 만, getImageData 없음)
+        if (cam.tick % DETECT_ROI_EVERY === 0) {
+          const roi = guideRoi(video);
+          if (roi) {
+            const g = drawRoi('#detCanvas', video, roi, 900);
+            if (g) {
+              try {
+                const f2 = await cam.detector.detect(g.cv);
+                if (f2 && f2.length) {
+                  for (let i = 0; i < f2.length; i++) if (f2[i].rawValue) return f2[i].rawValue;
+                }
+              } catch (e2) { /* ignore */ }
+            }
+            // 감지기가 놓치는 아주 작은 QR 보완: 아주 가끔(≈0.7초)만 jsQR 한 번
+            if (cam.tick % 8 === 0) {
+              const r = jsqrOn(video, roi, 900, 320);
+              if (r) return r;
+            }
+          }
+        }
+        return null;
+      } catch (e) {
+        cam.detFail = (cam.detFail || 0) + 1;
+        if (cam.detFail >= 4) cam.detector = null; // 계속 실패하면 jsQR 폴백으로
+      }
     }
-    return decodeVideoFrame(video, cam.hwZoom ? 1 : cam.zoom);
+    return detectFrameJsqr(video);
   }
 
-  function decodeVideoFrame(video, zoom) {
+  // jsQR 폴백 — 재사용 캔버스 1개(#workCanvas, willReadFrequently)에서만 픽셀을 읽는다.
+  function detectFrameJsqr(video) {
     const vw = video.videoWidth, vh = video.videoHeight;
     if (!vw || !vh) return null;
-    const z = Math.max(1, Math.min(3, zoom || 1));
-    const cropW = Math.round(vw / z), cropH = Math.round(vh / z);
-    const sw = Math.min(560, cropW), sh = Math.max(1, Math.round(sw * cropH / cropW));
-    const cv = $('#workCanvas');
-    cv.width = sw; cv.height = sh;
-    const ctx = cv.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(video, Math.round((vw - cropW) / 2), Math.round((vh - cropH) / 2), cropW, cropH, 0, 0, sw, sh);
-    const img = ctx.getImageData(0, 0, sw, sh);
+    const roi = guideRoi(video);
+    if (roi) {
+      const r = jsqrOn(video, roi, 1100, 320);
+      if (r) return r;
+    }
+    // 네모 밖으로 살짝 스친 QR · 큰 QR: 넓은 영역과 전체 프레임을 번갈아
+    const wide = cam.tick % 2 === 0
+      ? { x: 0, y: 0, w: vw, h: vh }
+      : { x: Math.round(vw * 0.06), y: Math.round(vh * 0.06), w: Math.round(vw * 0.88), h: Math.round(vh * 0.88) };
+    const r2 = jsqrOn(video, wide, cam.tick % 2 === 0 ? 1280 : 1080, 480);
+    return r2 || null;
+  }
+
+  // 가이드 네모가 실제 영상에서 차지하는 영역(ROI)을 원본 픽셀 좌표로 계산
+  function guideRoi(video) {
+    const vw = video.videoWidth, vh = video.videoHeight;
+    const g = $('#guide'), vEl = $('#camVideo');
+    if (!vw || !vh || !g || !vEl) return null;
+    const W = vEl.clientWidth, H = vEl.clientHeight;
+    if (!W || !H) return null;
+    const cover = Math.max(W / vw, H / vh) || 1;         // object-fit: cover 배율
+    const zs = cam.hwZoom ? 1 : (cam.zoom || 1);          // 디지털(화면) 확대 배율
+    let gw = (g.offsetWidth || 0) / (cover * zs);
+    let gh = (g.offsetHeight || 0) / (cover * zs);
+    if (!(gw > 0 && gh > 0)) return null;
+    const m = 1.18;                                        // 네모보다 살짝 큰 QR 까지
+    gw = Math.min(vw, gw * m);
+    gh = Math.min(vh, gh * m);
+    return { x: Math.round((vw - gw) / 2), y: Math.round((vh - gh) / 2), w: Math.round(gw), h: Math.round(gh) };
+  }
+
+  // 재사용 캔버스에 영역만 그린다 (getImageData 없음)
+  function drawRoi(sel, source, rect, maxSide) {
     try {
-      const res = window.jsQR ? window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'attemptBoth' }) : null;
+      const cv = $(sel);
+      if (!cv) return null;
+      let dw = Math.max(1, Math.round(rect.w)), dh = Math.max(1, Math.round(rect.h));
+      const cap = maxSide || 900;
+      if (dw > cap) { dh = Math.max(1, Math.round(dh * cap / dw)); dw = cap; }
+      cv.width = dw; cv.height = dh;
+      const ctx = cv.getContext('2d');
+      ctx.drawImage(source, rect.x, rect.y, rect.w, rect.h, 0, 0, dw, dh);
+      return { cv: cv, ctx: ctx, w: dw, h: dh };
+    } catch (e) { return null; }
+  }
+
+  function jsqrOn(source, rect, maxSide, minSide) {
+    try {
+      const cv = $('#workCanvas');
+      let dw = Math.max(1, Math.round(rect.w)), dh = Math.max(1, Math.round(rect.h));
+      const cap = maxSide || 1100;
+      if (dw > cap) { dh = Math.max(1, Math.round(dh * cap / dw)); dw = cap; }
+      const min = minSide || 320;
+      if (dw < min) { const s = min / dw; dw = min; dh = Math.max(1, Math.round(dh * s)); }
+      cv.width = dw; cv.height = dh;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(source, rect.x, rect.y, rect.w, rect.h, 0, 0, dw, dh);
+      const img = ctx.getImageData(0, 0, dw, dh);
+      const res = window.jsQR ? window.jsQR(img.data, dw, dh, { inversionAttempts: 'attemptBoth' }) : null;
       return res && res.data ? res.data : null;
     } catch (e) { return null; }
   }
@@ -11942,7 +12170,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const gap = state.settings.plusOne ? 850 : 1600;
     if (k === cam.lastCode && now - cam.lastAt < gap) return;
     cam.lastCode = k; cam.lastAt = now;
-    beep(); vibe();
+    beep(); vibe(40);
     flashScreen();
     if (state.settings.plusOne) { autoAddOne(p); return; }
     closeCamera();
@@ -11974,26 +12202,67 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     f.classList.add('on');
   }
 
-  async function captureStill() {
-    const v = $('#camVideo');
-    if (!v.videoWidth) { toast('카메라 화면이 아직 준비되지 않았어요.'); return; }
-    const vw = v.videoWidth, vh = v.videoHeight;
-    const sw = Math.min(1280, vw), sh = Math.round(sw * vh / vw);
-    const cv = $('#workCanvas');
-    cv.width = sw; cv.height = sh;
-    const ctx = cv.getContext('2d', { willReadFrequently: true });
-    ctx.drawImage(v, 0, 0, vw, vh, 0, 0, sw, sh);
-    let raw = null;
-    try {
-      const img = ctx.getImageData(0, 0, sw, sh);
-      const res = window.jsQR ? window.jsQR(img.data, sw, sh, { inversionAttempts: 'attemptBoth' }) : null;
-      raw = res && res.data ? res.data : null;
-    } catch (e) { /* ignore */ }
-    if (!raw && cam.detector) {
-      try { const found = await cam.detector.detect(cv); raw = found && found[0] ? found[0].rawValue : null; } catch (e) { /* ignore */ }
+  function focusReticle() {
+    const r = $('#focusRing');
+    if (!r) return;
+    r.classList.remove('on');
+    void r.offsetWidth;
+    r.classList.add('on');
+  }
+
+  // 고화질 정지 이미지 한 장을 여러 배율로 훑어 QR 을 찾는다 (전체 → 중앙 80% → 중앙 60%)
+  async function decodeStill(source, w, h) {
+    if (cam.detector) {
+      try {
+        const found = await cam.detector.detect(source);
+        if (found && found.length) {
+          for (let i = 0; i < found.length; i++) if (found[i].rawValue) return found[i].rawValue;
+        }
+      } catch (e) { /* ignore */ }
     }
-    if (raw) { cam.lastCode = ''; handleDetected(raw, 'still'); }
-    else { beep(true); toast('QR을 찾지 못했어요. 네모 안에 맞춘 뒤 다시 눌러 주세요.', { ms: 3200 }); }
+    const passes = [
+      { x: 0, y: 0, w: w, h: h, max: 1600, min: 480 },
+      { x: w * 0.1, y: h * 0.1, w: w * 0.8, h: h * 0.8, max: 1600, min: 480 },
+      { x: w * 0.2, y: h * 0.2, w: w * 0.6, h: h * 0.6, max: 1400, min: 400 }
+    ];
+    for (let i = 0; i < passes.length; i++) {
+      const p = passes[i];
+      const r = jsqrOn(source, { x: Math.round(p.x), y: Math.round(p.y), w: Math.round(p.w), h: Math.round(p.h) }, p.max, p.min);
+      if (r) return r;
+    }
+    return null;
+  }
+
+  async function captureStill() {
+    unlockAudio();
+    const v = $('#camVideo');
+    if (!cam.running || !v.videoWidth) { toast('카메라 화면이 아직 준비되지 않았어요.'); return; }
+    let raw = null;
+    // 1) 기기 카메라의 고화질 정지 사진 (ImageCapture.takePhoto)
+    let photo = null;
+    try {
+      if (window.ImageCapture && cam.track && cam.track.readyState === 'live') {
+        const ic = new ImageCapture(cam.track);
+        const blob = await ic.takePhoto();
+        if (blob) { try { photo = await createImageBitmap(blob); } catch (e) { photo = null; } }
+      }
+    } catch (e) { photo = null; }
+    if (photo) {
+      raw = await decodeStill(photo, photo.width, photo.height);
+      try { if (photo.close) photo.close(); } catch (e) { /* ignore */ }
+    }
+    // 2) 현재 프레임을 원본 해상도로 복사해 여러 배율로 디코딩
+    if (!raw) {
+      const cv = $('#stillCanvas');
+      const vw = v.videoWidth, vh = v.videoHeight;
+      cv.width = vw; cv.height = vh;
+      const ctx = cv.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(v, 0, 0, vw, vh, 0, 0, vw, vh);
+      raw = await decodeStill(cv, vw, vh);
+    }
+    if (raw) { cam.lastCode = ''; handleDetected(raw, 'still'); return; }
+    beep(true); vibe([30, 50, 30]);
+    toast('QR을 찾지 못했어요 · 15~20cm 띄우고 2x로 맞춘 뒤 다시 눌러 주세요.', { ms: 3600 });
   }
 
   function renderLastSaved() {
@@ -12004,19 +12273,58 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('#lastSavedText').textContent = `✓ 직전 저장: ${state.lastSaved.code} (실사 ${num(state.lastSaved.qty)}개)`;
   }
 
+  function lensLabel() {
+    if (!cam.devices.length) return cam.facing === 'environment' ? '후면 카메라' : '전면 카메라';
+    let idx = cam.deviceId ? cam.devices.findIndex((d) => d.id === cam.deviceId) : defaultLensIndex();
+    if (idx < 0) idx = 0;
+    const d = cam.devices[idx];
+    return (d && d.label) || `카메라 ${idx + 1}`;
+  }
+
+  function defaultLensIndex() {
+    for (let i = 0; i < cam.devices.length; i++) {
+      const L = (cam.devices[i].label || '').toLowerCase();
+      if (/back|rear|후면|environment|world/.test(L)) return i;
+    }
+    return 0;
+  }
+
+  async function listCameras() {
+    try {
+      const all = await navigator.mediaDevices.enumerateDevices();
+      cam.devices = all.filter((d) => d.kind === 'videoinput').map((d) => ({ id: d.deviceId, label: d.label || '' }));
+    } catch (e) { cam.devices = []; }
+    renderLensList();
+    updateCamInfo();
+  }
+
+  function renderLensList() {
+    const box = $('#lensList');
+    if (!box) return;
+    if (!cam.devices.length) { box.innerHTML = '<span class="lens-empty">이 기기에서 카메라 목록을 읽지 못했어요.</span>'; return; }
+    const cur = cam.deviceId ? cam.devices.findIndex((d) => d.id === cam.deviceId) : defaultLensIndex();
+    box.innerHTML = cam.devices.map((d, i) => {
+      const on = i === (cur < 0 ? 0 : cur);
+      const label = (d.label || `카메라 ${i + 1}`).replace(/\s*\([0-9a-f]{32}\)\s*$/i, '');
+      return `<button class="lens-chip${on ? ' on' : ''}" data-lens="${esc(d.id)}" title="${esc(label)}">${esc(label)}</button>`;
+    }).join('');
+  }
+
   function updateCamInfo() {
     const t = cam.track;
     const s = t && t.getSettings ? t.getSettings() : {};
-    $('#camInfo').textContent = t ? (t.label || (cam.facing === 'environment' ? '후면 카메라' : '전면 카메라')) : '연결 안 됨';
+    $('#camInfo').textContent = t ? (t.label || lensLabel()) : '연결 안 됨';
     $('#camRes').textContent = s && s.width ? `${s.width} × ${s.height}` : '-';
     const cap = t && t.getCapabilities ? t.getCapabilities() : {};
     $('#camFocusMode').textContent = s && s.focusMode ? s.focusMode : (cap && cap.focusMode ? cap.focusMode.join(' / ') : (t ? '자동' : '-'));
+    const eng = $('#camEngine');
+    if (eng) eng.textContent = cam.detector ? 'BarcodeDetector (하드웨어)' : 'jsQR (소프트웨어)';
+    const zm = $('#camZoomMode');
+    if (zm) zm.textContent = cam.zoom === 1 ? '원래 화면' : (cam.hwZoom ? '렌즈 줌' : '디지털 줌');
     const torchBtn = $('#torchChip');
     if (torchBtn) torchBtn.hidden = !(cap && cap.torch);
     const range = $('#zoomRange');
-    if (range) {
-      range.min = 1; range.max = 3; range.step = 0.5; range.value = cam.zoom;
-    }
+    if (range) { range.min = 1; range.max = 3; range.step = 0.5; range.value = cam.zoom; }
   }
 
   async function setZoom(z, silent) {
@@ -12029,42 +12337,70 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     let applied = false;
     if (track && track.getCapabilities) {
       const cap = track.getCapabilities();
-      if (cap && cap.zoom && typeof cap.zoom.min === 'number' && typeof cap.zoom.max === 'number') {
+      if (cap && cap.zoom && typeof cap.zoom.min === 'number' && typeof cap.zoom.max === 'number' && cap.zoom.max > cap.zoom.min) {
         const step = cap.zoom.step || 0.1;
-        const val = clamp(Math.round((cap.zoom.min * cam.zoom) / step) * step, cap.zoom.min, cap.zoom.max);
+        const want = clamp(cap.zoom.min * cam.zoom, cap.zoom.min, cap.zoom.max);
+        const val = clamp(Math.round(want / step) * step, cap.zoom.min, cap.zoom.max);
         try { await track.applyConstraints({ advanced: [{ zoom: val }] }); applied = true; } catch (e) { applied = false; }
       }
     }
     cam.hwZoom = applied;
     video.style.transform = applied || cam.zoom === 1 ? 'none' : `scale(${cam.zoom})`;
-    if (!silent && !applied && cam.zoom !== 1) toast('이 기기는 배율 조정을 지원하지 않아 화면만 확대했어요.', { ms: 2600 });
+    const zm = $('#camZoomMode');
+    if (zm) zm.textContent = cam.zoom === 1 ? '원래 화면' : (applied ? '렌즈 줌' : '디지털 줌');
+    if (!silent && !applied && cam.zoom !== 1) toast(`디지털 줌 ${cam.zoom}x · 15~20cm 띄우면 더 선명해요.`, { ms: 2400 });
   }
 
   async function applyFocus() {
+    unlockAudio();
     const t = cam.track;
     if (!t) { toast('카메라가 꺼져 있습니다.'); return; }
+    focusReticle();
     const cap = t.getCapabilities ? t.getCapabilities() : {};
+    const modes = (cap && cap.focusMode) || [];
     let ok = false;
     try {
-      if (cap && cap.focusMode && cap.focusMode.indexOf('single-shot') >= 0) {
+      if (modes.indexOf('single-shot') >= 0) {
         await t.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] });
         ok = true;
-      } else if (cap && cap.pointsOfInterest) {
-        await t.applyConstraints({ advanced: [{ pointsOfInterest: [{ x: 0.5, y: 0.5 }] }] });
-        ok = true;
-      } else {
+      } else if (modes.indexOf('continuous') >= 0) {
         await t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
         ok = true;
       }
+      if (cap && cap.pointsOfInterest) {
+        await t.applyConstraints({ advanced: [{ pointsOfInterest: [{ x: 0.5, y: 0.5 }] }] });
+        ok = true;
+      }
     } catch (e) { ok = false; }
+    // 한 번 맞춘 뒤 잠시 후 연속 오토포커스로 복귀 (가까운 QR → 먼 QR 이동 시 다시 잡히게)
+    if (cam.focusTimer) clearTimeout(cam.focusTimer);
+    cam.focusTimer = setTimeout(() => { if (cam.running) applyContinuousFocus(true); }, 900);
     updateCamInfo();
     toast(ok ? '초점을 다시 맞췄어요.' : '이 기기는 초점 조정을 지원하지 않아요.', { ms: 2200 });
   }
 
   async function switchLens() {
+    if (cam.devices.length > 1) {
+      const cur = cam.deviceId ? cam.devices.findIndex((d) => d.id === cam.deviceId) : defaultLensIndex();
+      const next = cam.devices[((cur < 0 ? 0 : cur) + 1) % cam.devices.length];
+      await pickLens(next.id);
+      toast(`렌즈: ${(next.label || '카메라').replace(/\s*\([0-9a-f]{32}\)\s*$/i, '')}`, { ms: 2200 });
+      return;
+    }
+    cam.deviceId = '';
     cam.facing = cam.facing === 'environment' ? 'user' : 'environment';
     await startStream();
     toast(cam.facing === 'environment' ? '후면 카메라로 전환했어요.' : '전면 카메라로 전환했어요.', { ms: 2000 });
+  }
+
+  async function pickLens(id) {
+    if (!id) return;
+    cam.deviceId = id;
+    const d = cam.devices.filter((x) => x.id === id)[0];
+    const L = ((d && d.label) || '').toLowerCase();
+    if (/front|user|전면/.test(L)) cam.facing = 'user';
+    else if (L) cam.facing = 'environment';
+    await startStream();
   }
 
   async function toggleTorch(force) {
@@ -12096,26 +12432,18 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         });
       }
       const w = bmp.width || bmp.naturalWidth, h = bmp.height || bmp.naturalHeight;
-      const sw = Math.min(1400, w), sh = Math.round(sw * h / w);
-      const cv = $('#workCanvas');
+      const sw = Math.min(1800, w), sh = Math.round(sw * h / w);
+      const cv = $('#stillCanvas');
       cv.width = sw; cv.height = sh;
       const ctx = cv.getContext('2d', { willReadFrequently: true });
       ctx.drawImage(bmp, 0, 0, sw, sh);
       if (bmp.close) try { bmp.close(); } catch (e) { /* ignore */ }
-      let raw = null;
-      try {
-        const img = ctx.getImageData(0, 0, sw, sh);
-        const res = window.jsQR ? window.jsQR(img.data, sw, sh, { inversionAttempts: 'attemptBoth' }) : null;
-        raw = res && res.data ? res.data : null;
-      } catch (e) { raw = null; }
-      if (!raw && cam.detector) {
-        try { const found = await cam.detector.detect(cv); raw = found && found[0] ? found[0].rawValue : null; } catch (e) { /* ignore */ }
-      }
+      const raw = await decodeStill(cv, sw, sh);
       if (!raw) { toast('이미지에서 QR을 찾지 못했어요. QR이 크게 보이는 사진으로 다시 시도해 주세요.', { ms: 3600 }); return; }
       cam.lastCode = '';
       if (!$('#cameraView').hidden) closeCamera();
       const p = parsePayload(raw);
-      beep(); vibe();
+      beep(); vibe(40);
       showItem(p.code, { name: p.name, qty: p.qty, loc: p.loc });
       toast(`${p.code} 인식 · 수량을 입력하세요`, { ms: 3000 });
     } catch (e) {
@@ -12255,6 +12583,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         case 'toggle-autonext': state.settings.autoNext = !state.settings.autoNext; save(); renderHeader(); toast(state.settings.autoNext ? '저장 후 다음 QR을 자동으로 엽니다.' : '저장 후 화면에 머뭅니다.', { ms: 1800 }); break;
         case 'toggle-plusone': state.settings.plusOne = !state.settings.plusOne; save(); renderHeader(); toast(state.settings.plusOne ? '+1 연속 스캔: QR을 찍으면 1개씩 바로 저장합니다.' : '+1 연속 스캔을 껐습니다.', { ms: 2400 }); break;
         case 'qr-file': { const inp = $('#qrImageInput'); inp.value = ''; inp.click(); break; }
+        case 'native-photo': { const inp = $('#photoInput'); if (inp) { inp.value = ''; inp.click(); } break; }
         case 'master-import': { const inp = $('#masterInput'); inp.value = ''; inp.click(); break; }
         case 'master-sample': downloadMasterSample(); break;
         case 'master-clear':
@@ -12323,6 +12652,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
     $('#btnSave').addEventListener('click', saveEntry);
     $('#btnOpenCamera').addEventListener('click', openCamera);
+    document.addEventListener('pointerdown', unlockAudio, { passive: true });
     $('#btnManualLookup').addEventListener('click', manualLookup);
     $('#manualCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') manualLookup(); });
     $('#camLookup').addEventListener('click', () => {
@@ -12337,6 +12667,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('#btnCapture').addEventListener('click', captureStill);
     $('#btnCamSettings').addEventListener('click', () => toggleCamSettings(true));
     $('#camFoldToggle').addEventListener('click', () => toggleCamSettings());
+    document.addEventListener('click', (e) => {
+      const lens = e.target.closest('[data-lens]');
+      if (!lens) return;
+      unlockAudio();
+      pickLens(lens.dataset.lens);
+    });
     $('#videoWrap').addEventListener('click', (e) => {
       if (e.target.closest('.zoom-pill') || e.target.closest('.torch-chip')) return;
       applyFocus();
@@ -12348,6 +12684,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     $('#zoomRange').addEventListener('input', (e) => { setZoom(Number(e.target.value), true); });
 
     $('#qrImageInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleQrImage(f);
+      e.target.value = '';
+    });
+    const photoInp = $('#photoInput');
+    if (photoInp) photoInp.addEventListener('change', (e) => {
       const f = e.target.files && e.target.files[0];
       if (f) handleQrImage(f);
       e.target.value = '';
@@ -12366,8 +12708,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     // switches in data tab (no data-act attrs)
     $('#swAutoNext2').addEventListener('click', () => { state.settings.autoNext = !state.settings.autoNext; save(); renderHeader(); });
     $('#swPlusOne2').addEventListener('click', () => { state.settings.plusOne = !state.settings.plusOne; save(); renderHeader(); });
-    $('#swSound').addEventListener('click', () => { state.settings.sound = !state.settings.sound; save(); renderHeader(); if (state.settings.sound) beep(); });
+    $('#swSound').addEventListener('click', () => { state.settings.sound = !state.settings.sound; save(); renderHeader(); if (state.settings.sound) { unlockAudio(); beep(); } });
     $('#swVibe').addEventListener('click', () => { state.settings.vibe = !state.settings.vibe; save(); renderHeader(); vibe(); });
+    const swSoundCam = $('#swSoundCam');
+    if (swSoundCam) swSoundCam.addEventListener('click', () => { state.settings.sound = !state.settings.sound; save(); renderHeader(); if (state.settings.sound) { unlockAudio(); beep(); } });
+    const swVibeCam = $('#swVibeCam');
+    if (swVibeCam) swVibeCam.addEventListener('click', () => { state.settings.vibe = !state.settings.vibe; save(); renderHeader(); if (state.settings.vibe) vibe(40); });
 
     $('#snackUndo').addEventListener('click', undoAction);
     $('#snackClose').addEventListener('click', hideToast);
@@ -12437,7 +12783,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     snapshot: () => JSON.parse(JSON.stringify({ worker: state.worker, entries: state.entries, settings: state.settings, current: state.current, masterCount: Object.keys(state.master).length })),
     parsePayload: parsePayload,
     buildMergeWorkbook: buildMergeWorkbook,
-    version: '1.0.0'
+    version: '1.1.0'
   };
 })();
 </script>
