@@ -196,6 +196,8 @@ input{font-family:inherit}
 body.keypad-on{overflow:hidden;height:100vh;height:100dvh}
 body.keypad-on .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 body.keypad-on .app-header,body.keypad-on .tabs{flex:none}
+/* 머리글이 낮아진 만큼 탭의 sticky 오프셋(top:53px)이 아래로 밀어 카드와 겹치지 않게 */
+body.keypad-on .tabs{position:static}
 /* 입력 중에는 큰 QR 촬영 버튼을 접고(촬영은 입력 줄의 📷) 품번 직접입력 줄만 남긴다 */
 body.keypad-on .scan-card{padding:8px;margin-bottom:6px}
 body.keypad-on .scan-card .btn-blue.big{display:none}
