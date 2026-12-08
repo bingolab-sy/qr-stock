@@ -220,7 +220,8 @@ body.keypad-on .item-name{font-size:14.5px}
 body.keypad-on .last-box{margin-top:5px;padding:6px 10px}
 body.keypad-on .entry-dock{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body.keypad-on .entry-card{flex:none}
-body.keypad-on .keypad{flex:none;margin-top:auto}
+/* 품명이 아주 길어 자리가 빠듯해도 키패드(저장)는 항상 화면 아래에 붙어 있게 */
+body.keypad-on .keypad{flex:none;margin-top:auto;position:sticky;bottom:0;background:var(--bg)}
 .keypad{
   display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:48px;gap:6px;
   margin:0 -14px;padding:4px 14px calc(10px + var(--safe-b));
