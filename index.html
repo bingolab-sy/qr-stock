@@ -104,6 +104,12 @@ input{font-family:inherit}
 .btn-soft{background:#eef1f5;color:#374151;height:42px;padding:0 12px;font-size:13px;border-radius:11px;font-weight:800}
 .btn-soft.danger{color:var(--red)}
 .btn-soft.sm{height:40px}
+.btn-danger{background:var(--red);color:#fff;height:46px;border-radius:13px;box-shadow:0 3px 10px rgba(220,38,38,.18)}
+.btn-danger:active{background:#b91c1c;filter:none;transform:scale(.985)}
+.btn-danger.sm{height:40px;padding:0 12px;font-size:13px;border-radius:11px}
+.danger-card{border:1px solid #f6d3d3;background:#fffafa}
+.danger-card .card-title{color:#b91c1c}
+.danger-card .note{color:#9a6a6a}
 .btn-row{display:flex;gap:8px;align-items:center}
 .btn-row.wrapx{flex-wrap:wrap}
 .wide{width:100%}
@@ -144,6 +150,9 @@ input{font-family:inherit}
 .pill-sys{flex:none;background:var(--mint);color:var(--mint-ink);border:1px solid #cdeede;border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:800;white-space:nowrap}
 .pill-sys.none{background:#f4f0e5;color:#8a6a1f;border-color:#ece1c4}
 .item-name{font-size:15.5px;font-weight:800;color:#2b3444;margin-top:5px;line-height:1.3;word-break:break-all}
+.item-spec{font-size:12.5px;font-weight:700;color:#5b6472;margin-top:2px;line-height:1.35;word-break:break-all}
+.item-spec b{font-weight:800;color:#3f4a5a}
+.item-spec.none{color:#a2aab7;font-weight:600}
 .item-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
 .item-meta .muted{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .item-meta .link{flex:none}
@@ -155,6 +164,8 @@ input{font-family:inherit}
 .last-box .muted{color:#7b8494;font-size:12.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .last-qty{font-size:15px;font-weight:800;color:#111827;display:flex;align-items:baseline;gap:6px;flex:none;white-space:nowrap}
 .last-qty .diff{font-style:normal;margin-left:8px;align-self:center;flex:none}
+.last-qty .rest{color:var(--red);font-size:13.5px;font-weight:800;margin-right:9px;align-self:center;flex:none;white-space:nowrap}
+.last-qty .rest.zero{color:#b91c1c}
 .last-qty i{font-style:normal;font-size:10.5px;font-weight:800;color:#98a1af}
 .diff-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:12px;color:#7b8494}
 .diff-chip{background:#eef2f8;border-radius:7px;padding:2px 7px;font-weight:800;color:#3f4a5a}
@@ -193,8 +204,11 @@ input{font-family:inherit}
 /* 수량 입력 중에는 품목 카드 – 입력 카드 – 키패드가 위에서 아래로 겹침 없이 쌓인다.
    (떠 있는 바텀시트를 없애 품번·품명·기본위치·전산재고가 절대 가려지지 않는다) */
 .entry-dock{display:flex;flex-direction:column;min-height:0}
-body.keypad-on{overflow:hidden;height:100vh;height:100dvh}
-body.keypad-on .wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.dock-scroll{min-height:0}
+/* 뷰포트 높이는 JS가 --app-h 로 넣는다(삼성 인터넷 하단 툴바가 dvh에 안 빠지는 문제 회피).
+   JS가 없으면 100dvh 로 폴백. */
+body.keypad-on{overflow:hidden;height:100vh;height:100dvh;height:var(--app-h,100dvh)}
+body.keypad-on .wrap{min-height:0;height:100vh;height:100dvh;height:var(--app-h,100dvh);display:flex;flex-direction:column;overflow:hidden}
 body.keypad-on .app-header,body.keypad-on .tabs{flex:none}
 /* 머리글이 낮아진 만큼 탭의 sticky 오프셋(top:53px)이 아래로 밀어 카드와 겹치지 않게 */
 body.keypad-on .tabs{position:static}
@@ -206,7 +220,9 @@ body.keypad-on .manual-row .input{height:40px;font-size:15px;border-radius:11px}
 body.keypad-on .manual-row .btn-gray{height:40px;min-width:58px;font-size:14px;border-radius:11px}
 body.keypad-on .main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 14px 0}
 body.keypad-on #view-scan{display:flex;flex-direction:column;flex:1;min-height:0}
-body.keypad-on #itemCard{flex:none}
+/* 품목 카드는 자리가 빠듯하면 줄어들며 내부 스크롤, 키패드는 절대 잘리지 않게 아래에 고정 */
+body.keypad-on #itemCard{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.keypad-on #emptyCard{flex:0 1 auto;min-height:0;overflow-y:auto}
 /* 입력 중에는 상단 머리글·탭도 조금 죄여 품목 카드 자리를 벌어 둔다 */
 body.keypad-on .app-header{padding:6px 14px}
 body.keypad-on .brand{font-size:17px}
@@ -218,10 +234,11 @@ body.keypad-on .item-card{padding:10px 14px 8px}
 body.keypad-on .item-code{font-size:19px}
 body.keypad-on .item-name{font-size:14.5px}
 body.keypad-on .last-box{margin-top:5px;padding:6px 10px}
-body.keypad-on .entry-dock{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-body.keypad-on .entry-card{flex:none}
-/* 품명이 아주 길어 자리가 빠듯해도 키패드(저장)는 항상 화면 아래에 붙어 있게 */
-body.keypad-on .keypad{flex:none;margin-top:auto;position:sticky;bottom:0;background:var(--bg)}
+body.keypad-on .entry-dock{flex:1 1 auto;min-height:0;overflow:hidden}
+body.keypad-on .dock-scroll{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.keypad-on .entry-card{flex:none;margin-bottom:0}
+/* 키패드는 스크롤 영역 밖(맨 아래)에 두어 입력 카드가 길어도 0·저장이 잘리지 않는다 */
+body.keypad-on .keypad{flex:none;margin-top:0;position:static;bottom:auto;background:var(--bg)}
 .keypad{
   display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:48px;gap:6px;
   margin:0 -14px;padding:4px 14px calc(10px + var(--safe-b));
@@ -242,18 +259,22 @@ body.keypad-on .keypad{flex:none;margin-top:auto;position:sticky;bottom:0;backgr
 /* 화면이 낮은 폰(삼성 인터넷 주소창 포함)에서도 품목 카드·입력·키패드가 한 화면에 들어오게 */
 @media(max-height:720px){
   .keypad{grid-auto-rows:44px;gap:5px}
-  .entry-card{padding:9px}
+  .entry-card{padding:7px}
   .entry-row{gap:7px}
-  .qty-input{height:54px;font-size:30px}
-  .btn-cam-mini{height:54px}
+  .qty-input{height:52px;font-size:30px}
+  .btn-cam-mini{height:52px}
+  .loc-input{height:38px}
   .item-card{padding:11px 14px 9px}
   .item-code{font-size:19px}
   .item-name{font-size:14.5px}
+  .item-spec{font-size:12px;margin-top:1px}
   .last-box{padding:6px 10px;margin-top:6px}
+  .last-qty .rest{font-size:12.5px;margin-right:7px}
+  body.keypad-on .last-box .muted{font-size:11.5px}
 }
 @media(max-height:640px){
   .keypad{grid-auto-rows:40px}
-  .entry-card{padding:8px}
+  .entry-card{padding:6px}
   .qty-input{height:50px;font-size:28px}
   .btn-cam-mini{height:50px;width:42px}
 }
@@ -262,12 +283,27 @@ body.keypad-on .keypad{flex:none;margin-top:auto;position:sticky;bottom:0;backgr
   body.keypad-on .scan-card{padding:6px}
   body.keypad-on .manual-row .input,body.keypad-on .manual-row .btn-gray{height:36px}
   body.keypad-on .entry-card .switch-row{display:none}
+  body.keypad-on .item-card{padding:7px 11px 6px}
+  body.keypad-on .item-spec{font-size:11.5px}
+  body.keypad-on .last-box{padding:5px 9px;margin-top:4px}
+  body.keypad-on .item-meta{margin-top:2px}
   .qty-input{height:46px;font-size:26px}
   .btn-cam-mini{height:46px;width:40px}
   .loc-input{height:36px}
 }
 @media(min-height:760px){
   .keypad{grid-auto-rows:56px}
+}
+
+@media(max-height:430px){
+  /* 가로 모드처럼 세로가 아주 짧으면 한 화면에 다 넣을 수 없다 — 잘리는 대신 페이지 스크롤로
+     키패드(0·저장)까지 닿게 한다 */
+  body.keypad-on{overflow:auto;height:auto}
+  body.keypad-on .wrap{height:auto;min-height:100vh;min-height:100dvh;overflow:visible}
+  body.keypad-on .main{overflow:visible;padding-bottom:8px}
+  body.keypad-on #itemCard{overflow:visible}
+  body.keypad-on .entry-dock{overflow:visible}
+  body.keypad-on .dock-scroll{overflow:visible}
 }
 
 /* ---------- list ---------- */
@@ -292,6 +328,7 @@ body.keypad-on .keypad{flex:none;margin-top:auto;position:sticky;bottom:0;backgr
 .lr-code .no{color:#98a1af;font-weight:700;font-size:11.5px;min-width:18px}
 .lr-name{font-size:12.5px;color:#596273;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lr-sub{font-size:11px;color:#98a1af;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.lr-sub .lr-spec{color:#7b8494;font-weight:700}
 .lr-right{flex:none;text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .lr-qty{font-size:19px;font-weight:800;letter-spacing:-.02em}
 .lr-qty small{font-size:11px;font-weight:700;color:#98a1af;margin-left:2px}
@@ -518,7 +555,7 @@ body.cam-on .snackbar{bottom:auto;top:calc(env(safe-area-inset-top,0px) + 58px);
 .modal-x{font-size:16px;color:#9aa2af;padding:4px 6px}
 .modal-body{padding:2px 18px 8px;overflow-y:auto;font-size:14px}
 .modal-foot{padding:12px 18px calc(16px + var(--safe-b));display:flex;gap:8px;flex:none;border-top:1px solid #f1f3f7}
-.modal-foot .btn-blue,.modal-foot .btn-green,.modal-foot .btn-gray{flex:1;height:48px;font-size:15px;border-radius:12px}
+.modal-foot .btn-blue,.modal-foot .btn-green,.modal-foot .btn-gray,.modal-foot .btn-danger{flex:1;height:48px;font-size:15px;border-radius:12px}
 .field{margin-bottom:12px}
 .field label{display:block;font-size:12px;font-weight:800;color:#6b7280;margin-bottom:5px}
 .field .input{height:48px}
@@ -594,6 +631,7 @@ table.mini tr:last-child td{border-bottom:0}
 
       <!-- 수량 입력 + 숫자 키패드 (품목 카드 아래에 이어지는 1페이지 흐름) -->
       <div class="entry-dock" id="entryDock" hidden>
+        <div class="dock-scroll" id="dockScroll">
         <div class="card entry-card" id="entryCard">
           <div class="entry-row">
             <button class="btn-cam-mini" id="btnDockCamera" aria-label="QR 촬영">📷</button>
@@ -612,6 +650,7 @@ table.mini tr:last-child td{border-bottom:0}
               <span class="sw-dot"></span>+1 연속 스캔
             </button>
           </div>
+        </div>
         </div>
         <div class="keypad" id="keypad">
           <button class="key" data-key="1">1</button>
@@ -675,7 +714,7 @@ table.mini tr:last-child td{border-bottom:0}
       </div>
 
       <div class="card pad">
-        <div class="card-title">품번 · 품명 · 전산재고 마스터</div>
+        <div class="card-title">품번 · 품명 · 규격 · 전산재고 마스터</div>
         <div class="kv-row">
           <div><div class="kv-label">등록된 품목</div><div class="kv-value"><b id="masterCount">0</b>건</div></div>
           <div class="btn-row">
@@ -683,7 +722,7 @@ table.mini tr:last-child td{border-bottom:0}
             <button class="btn-gray sm" data-act="master-clear">비우기</button>
           </div>
         </div>
-        <div class="note">품번·품명·전산재고 열이 있으면 그대로 읽습니다. (CSV는 한글 EUC-KR도 인식)</div>
+        <div class="note">품번·품명·규격·전산재고(또는 재고) 열이 있으면 그대로 읽습니다. (CSV는 한글 EUC-KR도 인식)</div>
         <button class="link small" data-act="master-sample">샘플 양식 내려받기 (.xlsx)</button>
       </div>
 
@@ -693,8 +732,8 @@ table.mini tr:last-child td{border-bottom:0}
           <button class="btn-blue sm" data-act="export-xlsx">엑셀(.xlsx) 저장</button>
           <button class="btn-soft sm" data-act="copy-text">카톡·엑셀 붙여넣기 텍스트</button>
         </div>
-        <div class="note">엑셀 열: 작업자명 · 번호 · 품번 · 품명 · 수량 · 과부족 · 실사위치 · 등록시각 (+ 품번별 합계 시트)</div>
-        <div class="note">📋 복사 텍스트는 <b>탭으로 칸이 나뉜 표</b>입니다. 카톡으로 보내거나 그대로 복사해 엑셀·시트에 붙여넣으면 A~F 열로 바로 들어갑니다. 첫 줄이 머리글(품번·품명·수량·위치·실사자·시각)이고, 품번별 합산 보기에서는 합산 열로 복사됩니다.</div>
+        <div class="note">엑셀 열: 작업자명 · 번호 · 품번 · 품명 · 규격 · 수량 · 과부족 · 실사위치 · 등록시각 (+ 품번별 합계 시트)</div>
+        <div class="note">📋 복사 텍스트는 <b>탭으로 칸이 나뉜 표</b>입니다. 카톡으로 보내거나 그대로 복사해 엑셀·시트에 붙여넣으면 A~G 열로 바로 들어갑니다. 첫 줄이 머리글(품번·품명·규격·수량·위치·실사자·시각)이고, 품번별 합산 보기에서는 합산 열로 복사됩니다.</div>
       </div>
 
       <div class="card pad">
@@ -714,7 +753,13 @@ table.mini tr:last-child td{border-bottom:0}
         <div class="note">브라우저 기록을 지우거나 시크릿 모드로 열면 저장된 실사가 사라집니다. 마치기 전에 엑셀 저장을 권장합니다.</div>
       </div>
 
-      <div class="version-line" id="versionLine">QR 재고 실사 · 로컬 저장 전용 · v1.4</div>
+      <div class="card pad danger-card">
+        <div class="card-title">입력한 데이터 초기화</div>
+        <div class="note">이 브라우저에 저장된 실사 기록(스캔·수량 입력)을 모두 지웁니다. <b>품목 마스터는 그대로 유지</b>됩니다. 지우기 전에 엑셀 저장을 권장합니다.</div>
+        <button class="btn-danger wide mt8" data-act="reset-entries">입력한 데이터 초기화</button>
+      </div>
+
+      <div class="version-line" id="versionLine">QR 재고 실사 · 로컬 저장 전용 · v1.5.0</div>
     </section>
   </main>
 
@@ -11075,6 +11120,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             const v = m[k] || {};
             state.master[k] = {
               name: safeStr(v.name),
+              spec: safeStr(v.spec),
               sysQty: v.sysQty === null || v.sysQty === undefined || v.sysQty === '' || isNaN(v.sysQty) ? null : Number(v.sysQty),
               loc: safeStr(v.loc)
             };
@@ -11308,15 +11354,48 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
+  /* ---------------- 화면 높이(모바일 키패드 잘림 방지) ---------------- */
+  // 삼성 인터넷 등은 하단 툴바가 보여도 100dvh 가 큰 뷰포트(툴바 숨김 높이)로 잡혀
+  // 키패드 마지막 줄(0·저장)이 화면 아래로 밀린다. 실제 보이는 높이를 재어 --app-h 로 고정한다.
+  function viewportHeight() {
+    const vv = window.visualViewport;
+    let h = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (vv && vv.height) h = h ? Math.min(h, vv.height) : vv.height;
+    return Math.round(h);
+  }
+  function syncAppHeight() {
+    const h = viewportHeight();
+    if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
+  }
+  // 그래도 자리가 모자라면(아주 낮은 화면) 키 한 줄 높이를 줄여 키패드 전체가 들어오게 한다.
+  function fitKeypad() {
+    const kp = $('#keypad');
+    if (!kp || !document.body.classList.contains('keypad-on')) return;
+    kp.style.gridAutoRows = '';
+    for (let i = 0; i < 5; i++) {
+      const over = kp.getBoundingClientRect().bottom - viewportHeight();
+      if (over <= 0.5) return;
+      const cur = parseFloat(getComputedStyle(kp).gridAutoRows) || 40;
+      const next = Math.max(28, Math.floor(cur - over / 4) - 1);
+      if (next >= cur - 0.5) return;
+      kp.style.gridAutoRows = next + 'px';
+    }
+  }
+
   function toggleKeypad() {
     const on = state.view === 'scan' && !!state.current && $('#cameraView').hidden;
     const dock = $('#entryDock');
     dock.hidden = !on;
     document.body.classList.toggle('keypad-on', on);
+    if (!on) { const kp = $('#keypad'); if (kp) kp.style.gridAutoRows = ''; }
+    syncAppHeight();
     requestAnimationFrame(() => {
+      syncAppHeight();
       const kp = $('#keypad');
       document.documentElement.style.setProperty('--dock-h', (dock.hidden ? 0 : dock.offsetHeight) + 'px');
       document.documentElement.style.setProperty('--keypad-h', (on && kp ? kp.offsetHeight : 0) + 'px');
+      fitKeypad();
+      if (kp) document.documentElement.style.setProperty('--keypad-h', (on ? kp.offsetHeight : 0) + 'px');
     });
   }
 
@@ -11366,11 +11445,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     }
     const m = masterGet(c.code) || {};
     const name = c.name || m.name || '';
+    const spec = safeStr(m.spec);
     const sys = m.sysQty;
     const list = entriesFor(c.code);
     const total = list.reduce((s, e) => s + (e.qty || 0), 0);
     const last = list.length ? list[list.length - 1] : null;
     const d = sys == null ? null : total - sys;
+    const rest = sys == null ? null : sys - total;
     const dcls = d == null ? '' : d < 0 ? 'neg' : d > 0 ? 'pos' : 'zero';
     $('#itemBody').innerHTML = `
       <div class="item-head">
@@ -11378,13 +11459,14 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         ${sys == null ? '<div class="pill-sys none">전산 미등록</div>' : `<div class="pill-sys">전산재고 ${num(sys)}</div>`}
       </div>
       <div class="item-name">${esc(name || '품명 미등록')}</div>
+      <div class="item-spec${spec ? '' : ' none'}">${spec ? '<b>규격</b> ' + esc(spec) : '규격 미등록'}</div>
       <div class="item-meta">
         <span class="muted">기본위치: ${esc(m.loc || '미지정')}</span>
         <button class="link" data-act="history">상세이력 (${list.length}건) ›</button>
       </div>
       <div class="last-box">
         <span class="muted">⏱ 마지막 실사: ${last ? esc(fmtTime(last.at)) : '기록 없음'}</span>
-        <span class="last-qty"><i>누적</i>${num(total)}개
+        <span class="last-qty">${rest == null ? '' : `<span class="rest">잔여: ${num(rest)}</span>`}<i>누적</i>${num(total)}개
           ${sys == null ? '' : `<span class="diff ${dcls}">${fmtDiff(d)}</span>`}
         </span>
       </div>`;
@@ -11465,7 +11547,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const match = (e) => {
       if (!q) return true;
       const m = masterGet(e.code) || {};
-      return (e.code + ' ' + (e.name || m.name || '') + ' ' + (e.loc || '') + ' ' + (e.worker || '')).toLowerCase().indexOf(q) >= 0;
+      return (e.code + ' ' + (e.name || m.name || '') + ' ' + (m.spec || '') + ' ' + (e.loc || '') + ' ' + (e.worker || '')).toLowerCase().indexOf(q) >= 0;
     };
     const entries = state.entries.filter(match);
     const codes = perCode(match);
@@ -11497,7 +11579,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             <div class="lr-main">
               <div class="lr-code"><span class="no">${no}</span>${esc(e.code)} ${m && m.sysQty != null ? '' : ''}</div>
               <div class="lr-name">${esc(e.name || (m && m.name) || '품명 미등록')}</div>
-              <div class="lr-sub"><span>${esc(fmtDateTime(e.at))}</span>${e.loc ? `<span>· ${esc(e.loc)}</span>` : ''}${e.worker ? `<span>· ${esc(e.worker)}</span>` : ''}</div>
+              <div class="lr-sub">${m && m.spec ? `<span class="lr-spec">규격 ${esc(m.spec)}</span>` : ''}<span>${esc(fmtDateTime(e.at))}</span>${e.loc ? `<span>· ${esc(e.loc)}</span>` : ''}${e.worker ? `<span>· ${esc(e.worker)}</span>` : ''}</div>
             </div>
             <div class="lr-right"><div class="lr-qty">${num(e.qty)}<small>개</small></div>${d == null ? '' : `<span class="diff ${dcls}">${fmtDiff(d)}</span>`}</div>
           </div>`;
@@ -11518,7 +11600,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
             <div class="lr-main">
               <div class="lr-code">${esc(c.code)} <span class="diff ${cls}">${d == null ? '전산 -' : fmtDiff(d)}</span></div>
               <div class="lr-name">${esc(c.name || (m && m.name) || '품명 미등록')}</div>
-              <div class="lr-sub"><span>${m && m.sysQty != null ? '전산 ' + num(m.sysQty) + ' · ' : ''}${c.count}건 · ${esc(fmtTime(c.lastAt))}</span></div>
+              <div class="lr-sub">${m && m.spec ? `<span class="lr-spec">규격 ${esc(m.spec)}</span>` : ''}<span>${m && m.sysQty != null ? '전산 ' + num(m.sysQty) + ' · ' : ''}${c.count}건 · ${esc(fmtTime(c.lastAt))}</span></div>
             </div>
             <div class="lr-right"><div class="lr-qty">${num(c.total)}<small>개</small></div></div>
           </div>`;
@@ -11543,6 +11625,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   /* ---------------- master import ---------------- */
   const CODE_KEYS = ['품번', '품번코드', '품목코드', '상품코드', '제품코드', '코드', 'code', 'itemcode', 'item_code', 'sku', 'partno', 'part_no', 'part'];
   const NAME_KEYS = ['품명', '상품명', '제품명', '품목명', 'name', 'itemname', 'item_name', 'description', 'desc', 'product'];
+  const SPEC_KEYS = ['규격', '규격명', '사양', '형식', '치수', 'spec', 'specification', 'size', 'dimension'];
   const SYS_KEYS = ['전산재고', '전산수량', '전산', '재고수량', '재고', '수량', 'qty', 'quantity', 'stock', 'onhand', 'on_hand'];
   const LOC_KEYS = ['기본위치', '위치', 'location', 'loc', 'bin', '선반'];
   const SYS_STRICT = ['전산재고', '전산수량', '전산', '재고수량', '재고', 'stock', 'onhand'];
@@ -11608,6 +11691,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const cols = {
       code: findCol(headers, CODE_KEYS),
       name: findCol(headers, NAME_KEYS),
+      spec: findCol(headers, SPEC_KEYS),
       sys: findCol(headers, SYS_KEYS),
       loc: findCol(headers, LOC_KEYS)
     };
@@ -11620,6 +11704,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       out.push({
         code: code,
         name: cols.name >= 0 ? safeStr(r[cols.name]) : '',
+        spec: cols.spec >= 0 ? safeStr(r[cols.spec]) : '',
         sys: cols.sys >= 0 ? toNumber(r[cols.sys]) : null,
         loc: cols.loc >= 0 ? safeStr(r[cols.loc]) : ''
       });
@@ -11641,12 +11726,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
       let parsed = rowsToObjects(rows);
       if (parsed.noHeader) {
-        // 머리글 없음: 1열 품번, 2열 품명, 3열 전산재고로 간주
+        // 머리글 없음: 1열 품번, 2열 품명, 3열 전산재고, 4열 규격, 5열 기본위치로 간주
         const out = [];
         rows.forEach((r) => {
           const code = safeStr(r[0]);
           if (!code) return;
-          out.push({ code: code, name: safeStr(r[1]), sys: toNumber(r[2]), loc: safeStr(r[3]) });
+          out.push({ code: code, name: safeStr(r[1]), sys: toNumber(r[2]), spec: safeStr(r[3]), loc: safeStr(r[4]) });
         });
         parsed = { rows: out, count: out.length, cols: null };
       }
@@ -11658,11 +11743,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         const prev = state.master[k];
         if (prev) {
           if (r.name) prev.name = r.name;
+          if (r.spec) prev.spec = r.spec;
           if (r.sys != null) prev.sysQty = r.sys;
           if (r.loc) prev.loc = r.loc;
           updated++;
         } else {
-          state.master[k] = { name: r.name || '', sysQty: r.sys, loc: r.loc || '' };
+          state.master[k] = { name: r.name || '', spec: r.spec || '', sysQty: r.sys, loc: r.loc || '' };
           added++;
         }
       });
@@ -11678,13 +11764,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
 
   function downloadMasterSample() {
     const aoa = [
-      ['품번', '품명', '전산재고', '기본위치'],
-      ['ITEM-001', '예시 품목 A', 100, 'A-01-01'],
-      ['ITEM-002', '예시 품목 B', 50, 'A-01-02'],
-      ['ITEM-003', '예시 품목 C', 30, 'B-01-01']
+      ['품번', '품명', '규격', '전산재고', '기본위치'],
+      ['ITEM-001', '예시 품목 A', '350×120×40', 100, 'A-01-01'],
+      ['ITEM-002', '예시 품목 B', '220×90×25', 50, 'A-01-02'],
+      ['ITEM-003', '예시 품목 C', '500×300×180', 30, 'B-01-01']
     ];
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{ wch: 14 }, { wch: 42 }, { wch: 10 }, { wch: 12 }];
+    ws['!cols'] = [{ wch: 14 }, { wch: 42 }, { wch: 16 }, { wch: 10 }, { wch: 12 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, '마스터');
     downloadWorkbook(wb, 'QR재고실사_마스터_샘플.xlsx');
@@ -11717,39 +11803,39 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   function workbookFor(entries, worker) {
     const wb = XLSX.utils.book_new();
     const list = entries.slice().sort((a, b) => new Date(a.at) - new Date(b.at));
-    const aoa = [['작업자명', '번호', '품번', '품명', '수량', '과부족', '실사위치', '등록시각']];
+    const aoa = [['작업자명', '번호', '품번', '품명', '규격', '수량', '과부족', '실사위치', '등록시각']];
     list.forEach((e, i) => {
       const m = masterGet(e.code);
       const d = m && m.sysQty != null ? (e.qty - m.sysQty) : '';
-      aoa.push([e.worker || worker || '', i + 1, e.code, e.name || (m && m.name) || '', e.qty, d, e.loc || '', fmtDateTime(e.at)]);
+      aoa.push([e.worker || worker || '', i + 1, e.code, e.name || (m && m.name) || '', (m && m.spec) || '', e.qty, d, e.loc || '', fmtDateTime(e.at)]);
     });
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{ wch: 12 }, { wch: 6 }, { wch: 14 }, { wch: 40 }, { wch: 8 }, { wch: 9 }, { wch: 12 }, { wch: 17 }];
+    ws['!cols'] = [{ wch: 12 }, { wch: 6 }, { wch: 14 }, { wch: 40 }, { wch: 16 }, { wch: 8 }, { wch: 9 }, { wch: 12 }, { wch: 17 }];
     const n = list.length;
     if (n > 0) {
-      ws['!ref'] = `A1:H${n + 1}`;
-      ws['!autofilter'] = { ref: `A1:H${n + 1}` };
+      ws['!ref'] = `A1:I${n + 1}`;
+      ws['!autofilter'] = { ref: `A1:I${n + 1}` };
       const t = n + 2;
       ws[`A${t}`] = { t: 's', v: '합계' };
-      ws[`E${t}`] = { t: 'n', f: `SUM(E2:E${n + 1})` };
-      ws['!ref'] = `A1:H${t}`;
-      const dcol = 'F';
+      ws[`F${t}`] = { t: 'n', f: `SUM(F2:F${n + 1})` };
+      ws['!ref'] = `A1:I${t}`;
+      const dcol = 'G';
       for (let r = 2; r <= n + 1; r++) { if (ws[dcol + r] && ws[dcol + r].t === 'n') ws[dcol + r].z = '+#,##0;[Red]-#,##0;0'; }
     }
     XLSX.utils.book_append_sheet(wb, ws, '실사 목록');
 
     const codes = perCode();
-    const caoa = [['품번', '품명', '전산재고', '실사수량', '과부족', '건수', '최근 실사']];
+    const caoa = [['품번', '품명', '규격', '전산재고', '실사수량', '과부족', '건수', '최근 실사']];
     codes.forEach((c) => {
       const m = masterGet(c.code);
       const sys = m && m.sysQty != null ? m.sysQty : '';
       const d = sys === '' ? '' : c.total - sys;
-      caoa.push([c.code, c.name || (m && m.name) || '', sys, c.total, d, c.count, fmtDateTime(c.lastAt)]);
+      caoa.push([c.code, c.name || (m && m.name) || '', (m && m.spec) || '', sys, c.total, d, c.count, fmtDateTime(c.lastAt)]);
     });
     const cws = XLSX.utils.aoa_to_sheet(caoa);
-    cws['!cols'] = [{ wch: 14 }, { wch: 40 }, { wch: 10 }, { wch: 10 }, { wch: 9 }, { wch: 7 }, { wch: 17 }];
-    if (codes.length) cws['!autofilter'] = { ref: `A1:G${codes.length + 1}` };
-    for (let r = 2; r <= codes.length + 1; r++) { if (cws['E' + r] && cws['E' + r].t === 'n') cws['E' + r].z = '+#,##0;[Red]-#,##0;0'; }
+    cws['!cols'] = [{ wch: 14 }, { wch: 40 }, { wch: 16 }, { wch: 10 }, { wch: 10 }, { wch: 9 }, { wch: 7 }, { wch: 17 }];
+    if (codes.length) cws['!autofilter'] = { ref: `A1:H${codes.length + 1}` };
+    for (let r = 2; r <= codes.length + 1; r++) { if (cws['F' + r] && cws['F' + r].t === 'n') cws['F' + r].z = '+#,##0;[Red]-#,##0;0'; }
     XLSX.utils.book_append_sheet(wb, cws, '품번별 합계');
 
     const sc = summaryCounts(codes);
@@ -11788,19 +11874,19 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const lines = [];
     if (state.listMode === 'codes') {
       // 품번별 합산 보기: 합산 열 그대로 (엑셀 A~G열)
-      lines.push(tsvRow(['품번', '품명', '전산재고', '실사수량', '과부족', '건수', '최근 실사']));
+      lines.push(tsvRow(['품번', '품명', '규격', '전산재고', '실사수량', '과부족', '건수', '최근 실사']));
       perCode().forEach((c) => {
         const m = masterGet(c.code) || {};
         const sys = m.sysQty != null ? m.sysQty : '';
         const d = m.sysQty != null ? c.total - m.sysQty : '';
-        lines.push(tsvRow([c.code, c.name || m.name || '', sys, c.total, d, c.count, fmtDateTime(c.lastAt)]));
+        lines.push(tsvRow([c.code, c.name || m.name || '', m.spec || '', sys, c.total, d, c.count, fmtDateTime(c.lastAt)]));
       });
     } else {
-      // 건별: 머리글 1줄 + 건마다 1줄 (엑셀 A~F열)
-      lines.push(tsvRow(['품번', '품명', '수량', '위치', '실사자', '시각']));
+      // 건별: 머리글 1줄 + 건마다 1줄 (엑셀 A~G열)
+      lines.push(tsvRow(['품번', '품명', '규격', '수량', '위치', '실사자', '시각']));
       state.entries.forEach((e) => {
         const m = masterGet(e.code) || {};
-        lines.push(tsvRow([e.code, e.name || m.name || '', e.qty, e.loc || '', e.worker || worker, fmtDateTime(e.at)]));
+        lines.push(tsvRow([e.code, e.name || m.name || '', m.spec || '', e.qty, e.loc || '', e.worker || worker, fmtDateTime(e.at)]));
       });
     }
     return lines.join('\n');
@@ -13044,7 +13130,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     openModal({
       title: `상세이력 · ${code}`,
       body: `
-        <div class="modal-note">${esc(m.name || '품명 미등록')}<br>
+        <div class="modal-note">${esc(m.name || '품명 미등록')}${m.spec ? ' · 규격 ' + esc(m.spec) : ''}<br>
           ${m.sysQty != null ? '전산재고 <b>' + num(m.sysQty) + '</b> · ' : ''}실사 합계 <b>${num(total)}</b>개 · ${list.length}건</div>
         ${rows || '<div class="empty-modal">아직 실사 기록이 없습니다.</div>'}`,
       buttons: [{ label: '닫기', cls: 'btn-gray' }]
@@ -13108,6 +13194,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     });
   }
 
+  function confirmResetEntries() {
+    if (!state.entries.length) { toast('초기화할 실사 기록이 없습니다.'); return; }
+    const n = state.entries.length;
+    openModal({
+      title: '입력한 데이터 초기화',
+      body: `<div class="modal-note">입력한 실사 데이터 <b>${num(n)}건</b>을 모두 초기화할까요?<br> 품목 마스터는 유지됩니다. (엑셀 저장을 하지 않았다면 먼저 저장하세요)</div>`,
+      buttons: [
+        { label: '취소', cls: 'btn-gray' },
+        { label: '초기화', cls: 'btn-danger', action: () => {
+          pushUndo(`입력한 실사 ${n}건 초기화`);
+          state.entries = [];
+          state.current = null;
+          state.lastSaved = null;
+          save();
+          renderAll();
+          toast('입력한 실사 데이터를 초기화했어요. 실행 취소로 되돌릴 수 있습니다.', { undo: true, ms: 5000 });
+        } }
+      ]
+    });
+  }
+
   /* ---------------- global rendering ---------------- */
   function renderAll() {
     renderHeader();
@@ -13148,6 +13255,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
         case 'export-xlsx': exportXlsx(); break;
         case 'copy-text': copyText(); break;
         case 'clear-entries': confirmClearEntries(); break;
+        case 'reset-entries': confirmResetEntries(); break;
         case 'merge-open': { const inp = $('#mergeInput'); inp.value = ''; inp.click(); break; }
         case 'reopen-last':
           if (state.lastSaved) {
@@ -13309,6 +13417,12 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       else if (!document.hidden && !$('#cameraView').hidden && !cam.running) startStream();
     });
     window.addEventListener('pagehide', stopStream);
+    window.addEventListener('resize', () => { syncAppHeight(); fitKeypad(); });
+    window.addEventListener('orientationchange', () => { setTimeout(() => { syncAppHeight(); fitKeypad(); }, 260); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => { syncAppHeight(); fitKeypad(); });
+      window.visualViewport.addEventListener('scroll', syncAppHeight);
+    }
   }
 
   function manualLookup() {
@@ -13361,7 +13475,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       focusPoint: cam.focusPoint, manualFocus: cam.manualFocus, focusMode: (settingsOf() || {}).focusMode || '',
       zoomInit: cam.zoomInit, defaultZoom: Number(state.settings.defaultZoom) || 0
     }),
-    version: '1.4.0'
+    version: '1.5.0'
   };
 })();
 </script>
