@@ -213,12 +213,12 @@ body.keypad-on .app-header,body.keypad-on .tabs{flex:none}
 /* 머리글이 낮아진 만큼 탭의 sticky 오프셋(top:53px)이 아래로 밀어 카드와 겹치지 않게 */
 body.keypad-on .tabs{position:static}
 /* 입력 중에는 큰 QR 촬영 버튼을 접고(촬영은 입력 줄의 📷) 품번 직접입력 줄만 남긴다 */
-body.keypad-on .scan-card{padding:8px;margin-bottom:6px}
+body.keypad-on .scan-card{padding:6px;margin-bottom:4px}
 body.keypad-on .scan-card .btn-blue.big{display:none}
 body.keypad-on .manual-row{margin-top:0}
 body.keypad-on .manual-row .input{height:40px;font-size:15px;border-radius:11px}
 body.keypad-on .manual-row .btn-gray{height:40px;min-width:58px;font-size:14px;border-radius:11px}
-body.keypad-on .main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:8px 14px 0}
+body.keypad-on .main{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:7px 14px 0}
 body.keypad-on #view-scan{display:flex;flex-direction:column;flex:1;min-height:0}
 /* 품목 카드는 자리가 빠듯하면 줄어들며 내부 스크롤, 키패드는 절대 잘리지 않게 아래에 고정 */
 body.keypad-on #itemCard{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -230,10 +230,17 @@ body.keypad-on .brand-ico{font-size:18px}
 body.keypad-on .worker-pill{padding:5px 10px;font-size:12px}
 body.keypad-on .tabs{padding:3px 14px 0}
 body.keypad-on .tab{padding:5px 4px 6px;font-size:13px}
-body.keypad-on .item-card{padding:10px 14px 8px}
-body.keypad-on .item-code{font-size:19px}
-body.keypad-on .item-name{font-size:14.5px}
-body.keypad-on .last-box{margin-top:5px;padding:6px 10px}
+body.keypad-on .item-card{padding:9px 13px 7px;margin-bottom:7px}
+body.keypad-on .item-code{font-size:19px;line-height:1.15}
+body.keypad-on .item-name{font-size:14.5px;margin-top:3px}
+body.keypad-on .item-spec{margin-top:1px}
+body.keypad-on .item-meta{margin-top:2px}
+body.keypad-on .last-box{margin-top:4px;padding:5px 10px}
+/* 입력 카드: 위아래 여백을 조금씩 덜어 키패드와의 사이(≈20px)를 벌어 둔다 */
+body.keypad-on .entry-card{padding:7px}
+body.keypad-on .loc-row{margin-top:6px}
+body.keypad-on .switch-row{margin-top:6px}
+body.keypad-on .entry-card .mini-switch{padding:3px 8px}
 body.keypad-on .entry-dock{flex:1 1 auto;min-height:0;overflow:hidden}
 body.keypad-on .dock-scroll{display:block;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body.keypad-on .entry-card{flex:none;margin-bottom:0}
@@ -241,7 +248,7 @@ body.keypad-on .entry-card{flex:none;margin-bottom:0}
 body.keypad-on .keypad{flex:none;margin-top:0;position:static;bottom:auto;background:var(--bg)}
 .keypad{
   display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:48px;gap:6px;
-  margin:0 -14px;padding:4px 14px calc(10px + var(--safe-b));
+  margin:0 -14px;padding:4px 14px calc(8px + var(--safe-b));
 }
 .key{
   background:#fff;border-radius:12px;font-size:21px;font-weight:800;color:#0f1729;
@@ -714,7 +721,7 @@ table.mini tr:last-child td{border-bottom:0}
       </div>
 
       <div class="card pad">
-        <div class="card-title">품번 · 품명 · 규격 · 전산재고 마스터</div>
+        <div class="card-title">품명 · 품번 · 규격 · 재고수량 마스터</div>
         <div class="kv-row">
           <div><div class="kv-label">등록된 품목</div><div class="kv-value"><b id="masterCount">0</b>건</div></div>
           <div class="btn-row">
@@ -722,7 +729,7 @@ table.mini tr:last-child td{border-bottom:0}
             <button class="btn-gray sm" data-act="master-clear">비우기</button>
           </div>
         </div>
-        <div class="note">품번·품명·규격·전산재고(또는 재고) 열이 있으면 그대로 읽습니다. (CSV는 한글 EUC-KR도 인식)</div>
+        <div class="note">열 순서는 <b>품명 · 품번 · 규격 · 재고수량</b>(, 기본위치)입니다. 열 이름을 읽어 순서가 달라도 그대로 인식하며(품번·전산재고·재고 모두 가능), 머리글이 없으면 1열 품명 · 2열 품번 · 3열 규격 · 4열 재고수량 순서로 읽습니다. (CSV는 한글 EUC-KR도 인식)</div>
         <button class="link small" data-act="master-sample">샘플 양식 내려받기 (.xlsx)</button>
       </div>
 
@@ -759,7 +766,7 @@ table.mini tr:last-child td{border-bottom:0}
         <button class="btn-danger wide mt8" data-act="reset-entries">입력한 데이터 초기화</button>
       </div>
 
-      <div class="version-line" id="versionLine">QR 재고 실사 · 로컬 저장 전용 · v1.5.0</div>
+      <div class="version-line" id="versionLine">QR 재고 실사 · 로컬 저장 전용 · v1.5.1</div>
     </section>
   </main>
 
@@ -11369,16 +11376,25 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const h = viewportHeight();
     if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
   }
-  // 그래도 자리가 모자라면(아주 낮은 화면) 키 한 줄 높이를 줄여 키패드 전체가 들어오게 한다.
+  // 그래도 자리가 모자라면(낮은 화면) 키 한 줄 높이를 줄여 키패드 전체가 들어오고
+  // 입력 카드 하단도 잘리지 않게(키패드와 최소 16px 여유) 맞춘다.
   function fitKeypad() {
     const kp = $('#keypad');
     if (!kp || !document.body.classList.contains('keypad-on')) return;
     kp.style.gridAutoRows = '';
-    for (let i = 0; i < 5; i++) {
+    const dockScroll = $('#dockScroll');
+    const entryCard = $('#entryCard');
+    for (let i = 0; i < 6; i++) {
       const over = kp.getBoundingClientRect().bottom - viewportHeight();
-      if (over <= 0.5) return;
+      // 스크롤 영역보다 입력 카드가 크면(하단 잘림) 필요한 만큼을 더한다
+      let tight = 0;
+      if (dockScroll && entryCard && dockScroll.clientHeight > 0) {
+        tight = 16 - (dockScroll.clientHeight - entryCard.offsetHeight);
+      }
+      const need = Math.max(over, tight, 0);
+      if (need <= 0.5) return;
       const cur = parseFloat(getComputedStyle(kp).gridAutoRows) || 40;
-      const next = Math.max(28, Math.floor(cur - over / 4) - 1);
+      const next = Math.max(28, Math.floor(cur - need / 4) - 1);
       if (next >= cur - 0.5) return;
       kp.style.gridAutoRows = next + 'px';
     }
@@ -11634,6 +11650,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   const WORKER_KEYS = ['작업자명', '작업자', '실사자', 'worker', '담당자'];
 
   function normHeader(v) { return safeStr(v).toLowerCase().replace(/\s|_/g, ''); }
+  // 머리글 이름들 — 머리글 없는 파일에서 머리글 줄이 데이터로 섞이지 않게 거르는 데 쓴다
+  const HEADER_WORDS = new Set([].concat(CODE_KEYS, NAME_KEYS, SPEC_KEYS, SYS_KEYS, LOC_KEYS).map(normHeader));
+  // 품번처럼 생겼는가: 한글·공백 없이 영문/숫자/기호, 숫자를 하나 이상 품음 (예: ITEM-001, AB12-04)
+  function looksLikeCode(v) {
+    const s = safeStr(v).trim();
+    return s.length >= 3 && s.length <= 40 && /^[0-9A-Za-z][0-9A-Za-z.\/_-]*$/.test(s) && /[0-9]/.test(s);
+  }
+  // 머리글이 없을 때 열 순서 추정 — 기본은 새 양식(품명·품번·규격·재고수량),
+  // 1열이 품번인 예전 양식이면 그쪽으로 읽는다.
+  function guessHeaderlessOrder(rows) {
+    let c0 = 0, c1 = 0, n = 0;
+    rows.slice(0, 300).forEach((r) => {
+      if (!r || (!safeStr(r[0]) && !safeStr(r[1]))) return;
+      n++;
+      if (looksLikeCode(r[0])) c0++;
+      if (looksLikeCode(r[1])) c1++;
+    });
+    const need = Math.max(2, Math.ceil(n * 0.6));
+    if (c0 > c1 && c0 >= need) return 'legacy';
+    return 'new';
+  }
   function findCol(headers, keys) {
     const norm = headers.map(normHeader);
     for (let i = 0; i < keys.length; i++) {
@@ -11728,16 +11765,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
       let parsed = rowsToObjects(rows);
       if (parsed.noHeader) {
-        // 머리글 없음: 1열 품번, 2열 품명, 3열 전산재고, 4열 규격, 5열 기본위치로 간주
+        // 머리글 없음: 기본 열 순서는 품명 · 품번 · 규격 · 재고수량(, 기본위치).
+        // 예전 양식(1열 품번 · 2열 품명 · 3열 전산재고 · 4열 규격)도 코드 생김새로 알아본다.
+        const order = guessHeaderlessOrder(rows);
         const out = [];
         rows.forEach((r) => {
-          const code = safeStr(r[0]);
+          if (!r) return;
+          const c0 = safeStr(r[0]), c1 = safeStr(r[1]);
+          const code = safeStr(order === 'legacy' ? c0 : c1);
           if (!code) return;
-          out.push({ code: code, name: safeStr(r[1]), sys: toNumber(r[2]), spec: safeStr(r[3]), loc: safeStr(r[4]) });
+          if (HEADER_WORDS.has(normHeader(code))) return; // 머리글 줄이 섞여 있어도 품목으로 읽지 않는다
+          out.push({
+            code: code,
+            name: safeStr(order === 'legacy' ? c1 : c0),
+            spec: safeStr(order === 'legacy' ? r[3] : r[2]),
+            sys: toNumber(order === 'legacy' ? r[2] : r[3]),
+            loc: safeStr(r[4])
+          });
         });
-        parsed = { rows: out, count: out.length, cols: null };
+        parsed = { rows: out, count: out.length, cols: null, order: order };
       }
-      if (!parsed.count) { toast('품번 열을 찾지 못했습니다. 첫 열에 품번을 넣어 주세요.'); return; }
+      if (!parsed.count) { toast('품번 열을 찾지 못했습니다. 품명·품번·규격·재고수량 순서로 넣어 주세요.'); return; }
       let added = 0, updated = 0;
       parsed.rows.forEach((r) => {
         const k = KEY(r.code);
@@ -11765,14 +11813,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   function downloadMasterSample() {
+    // 열 순서: 품명 · 품번 · 규격 · 재고수량 (, 기본위치) — 받아서 그대로 채워 넣는 양식
     const aoa = [
-      ['품번', '품명', '규격', '전산재고', '기본위치'],
-      ['ITEM-001', '예시 품목 A', '350×120×40', 100, 'A-01-01'],
-      ['ITEM-002', '예시 품목 B', '220×90×25', 50, 'A-01-02'],
-      ['ITEM-003', '예시 품목 C', '500×300×180', 30, 'B-01-01']
+      ['품명', '품번', '규격', '재고수량', '기본위치'],
+      ['예시 품목 A', 'ITEM-001', '350×120×40', 100, 'A-01-01'],
+      ['예시 품목 B', 'ITEM-002', '220×90×25', 50, 'A-01-02'],
+      ['예시 품목 C', 'ITEM-003', '500×300×180', 30, 'B-01-01']
     ];
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{ wch: 14 }, { wch: 42 }, { wch: 16 }, { wch: 10 }, { wch: 12 }];
+    ws['!cols'] = [{ wch: 42 }, { wch: 14 }, { wch: 16 }, { wch: 10 }, { wch: 12 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, '마스터');
     downloadWorkbook(wb, 'QR재고실사_마스터_샘플.xlsx');
@@ -13477,7 +13526,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       focusPoint: cam.focusPoint, manualFocus: cam.manualFocus, focusMode: (settingsOf() || {}).focusMode || '',
       zoomInit: cam.zoomInit, defaultZoom: Number(state.settings.defaultZoom) || 0
     }),
-    version: '1.5.0'
+    version: '1.5.1'
   };
 })();
 </script>
