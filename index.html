@@ -251,15 +251,16 @@ body.keypad-on .keypad{flex:none;margin-top:0;position:static;bottom:auto;backgr
   margin:0 -14px;padding:4px 14px calc(8px + var(--safe-b));
 }
 .key{
-  background:#fff;border-radius:12px;font-size:21px;font-weight:800;color:#0f1729;
+  /* --key-fs 는 fitKeypad() 가 키 높이에 맞춰 넣는다(없으면 21px) */
+  background:#fff;border-radius:12px;font-size:var(--key-fs,21px);font-weight:800;color:#0f1729;
   box-shadow:0 1px 2px rgba(16,24,40,.07);display:flex;align-items:center;justify-content:center;
   user-select:none;
 }
 .key:active{background:#eef2f8;transform:scale(.98)}
-.key-fn{background:#dfe4eb;color:#4b5563;font-size:18px}
+.key-fn{background:#dfe4eb;color:#4b5563;font-size:calc(var(--key-fs,21px) * .86)}
 .key-save{
   grid-column:4;grid-row:2 / span 2;
-  background:var(--blue);color:#fff;font-size:18px;border-radius:13px;
+  background:var(--blue);color:#fff;font-size:calc(var(--key-fs,21px) * .86);border-radius:13px;
   box-shadow:0 3px 10px rgba(37,99,235,.22);
 }
 .key-save:active{background:var(--blue-d)}
@@ -721,7 +722,7 @@ table.mini tr:last-child td{border-bottom:0}
       </div>
 
       <div class="card pad">
-        <div class="card-title">품명 · 품번 · 규격 · 재고수량 마스터</div>
+        <div class="card-title">품번 · 품명 · 규격 · 재고수량 마스터</div>
         <div class="kv-row">
           <div><div class="kv-label">등록된 품목</div><div class="kv-value"><b id="masterCount">0</b>건</div></div>
           <div class="btn-row">
@@ -729,7 +730,7 @@ table.mini tr:last-child td{border-bottom:0}
             <button class="btn-gray sm" data-act="master-clear">비우기</button>
           </div>
         </div>
-        <div class="note">열 순서는 <b>품명 · 품번 · 규격 · 재고수량</b>(, 기본위치)입니다. 열 이름을 읽어 순서가 달라도 그대로 인식하며(품번·전산재고·재고 모두 가능), 머리글이 없으면 1열 품명 · 2열 품번 · 3열 규격 · 4열 재고수량 순서로 읽습니다. (CSV는 한글 EUC-KR도 인식)</div>
+        <div class="note">열 순서는 <b>품번 · 품명 · 규격 · 재고수량</b>(, 기본위치)입니다. 열 이름을 읽어 순서가 달라도 그대로 인식하며(품번·전산재고·재고 모두 가능), 머리글이 없으면 1열 품번 · 2열 품명 · 3열 규격 · 4열 재고수량 순서로 읽습니다. (CSV는 한글 EUC-KR도 인식)</div>
         <button class="link small" data-act="master-sample">샘플 양식 내려받기 (.xlsx)</button>
       </div>
 
@@ -766,7 +767,7 @@ table.mini tr:last-child td{border-bottom:0}
         <button class="btn-danger wide mt8" data-act="reset-entries">입력한 데이터 초기화</button>
       </div>
 
-      <div class="version-line" id="versionLine">QR 재고 실사 · 로컬 저장 전용 · v1.5.1</div>
+      <div class="version-line" id="versionLine">QR 재고 실사 · 로컬 저장 전용 · v1.5.2</div>
     </section>
   </main>
 
@@ -11376,28 +11377,51 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const h = viewportHeight();
     if (h > 0) document.documentElement.style.setProperty('--app-h', h + 'px');
   }
-  // 그래도 자리가 모자라면(낮은 화면) 키 한 줄 높이를 줄여 키패드 전체가 들어오고
-  // 입력 카드 하단도 잘리지 않게(키패드와 최소 16px 여유) 맞춘다.
+  // 입력 카드 하단과 키패드 상단 사이에 남길 여백(px)과 키 한 줄 높이 범위
+  const KEY_GAP = 10;   // 이만큼만 띄우고 나머지 세로 공간은 키패드가 가져간다
+  const KEY_MIN = 32;   // 자리가 아주 빠듯할 때의 한 줄 최소 높이
+  const KEY_MAX = 100;  // 세로가 아주 긴 화면에서도 과하지 않게 두는 상한
+
+  // 키패드 4줄이 남은 세로 공간을 나눠 갖는다.
+  //  · 자리가 모자라면(낮은 화면) 줄을 줄여 0·저장이 잘리지 않게
+  //  · 여유가 남으면(높은 폰) 입력 카드 아래 여백을 KEY_GAP 만 남기고 줄을 키워 화면을 꽉 채운다
   function fitKeypad() {
     const kp = $('#keypad');
     if (!kp || !document.body.classList.contains('keypad-on')) return;
     kp.style.gridAutoRows = '';
+    kp.style.removeProperty('--key-fs');
+    const dock = $('#entryDock');
     const dockScroll = $('#dockScroll');
     const entryCard = $('#entryCard');
-    for (let i = 0; i < 6; i++) {
+    const cs = getComputedStyle(kp);
+    const padV = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+    const gapV = (parseFloat(cs.rowGap) || 0) * 3;
+    const ROWS = 4;
+    const applyRows = (h) => {
+      const rows = Math.round(h * 10) / 10;
+      kp.style.gridAutoRows = rows + 'px';
+      // 키 높이에 맞춰 숫자 크기도 따라 키운다(너무 커지지 않게 상한)
+      const fs = Math.max(15, Math.min(34, rows * 0.46));
+      kp.style.setProperty('--key-fs', (Math.round(fs * 2) / 2) + 'px');
+    };
+    if (!dock || !entryCard) return;
+    // 지금 화면에서 키패드가 쓸 수 있는 높이 = 입력 독 높이 − 입력 카드 높이 − 여백
+    const budget = dock.offsetHeight - entryCard.offsetHeight - KEY_GAP;
+    if (!(budget > 0)) return;
+    const rows = (budget - padV - gapV) / ROWS;
+    applyRows(Math.max(KEY_MIN, Math.min(KEY_MAX, rows)));
+    // 그래도 화면을 넘치거나 입력 카드가 잘리면 줄을 더 줄여 막는다(안전망)
+    for (let i = 0; i < 4; i++) {
       const over = kp.getBoundingClientRect().bottom - viewportHeight();
-      // 스크롤 영역보다 입력 카드가 크면(하단 잘림) 필요한 만큼을 더한다
-      let tight = 0;
-      if (dockScroll && entryCard && dockScroll.clientHeight > 0) {
-        tight = 16 - (dockScroll.clientHeight - entryCard.offsetHeight);
-      }
-      const need = Math.max(over, tight, 0);
-      if (need <= 0.5) return;
-      const cur = parseFloat(getComputedStyle(kp).gridAutoRows) || 40;
-      const next = Math.max(28, Math.floor(cur - need / 4) - 1);
-      if (next >= cur - 0.5) return;
-      kp.style.gridAutoRows = next + 'px';
+      const cut = (dockScroll && entryCard)
+        ? entryCard.getBoundingClientRect().bottom - dockScroll.getBoundingClientRect().bottom : 0;
+      const need = Math.max(over, cut);
+      if (need <= 0.5) break;
+      const cur = parseFloat(getComputedStyle(kp).gridAutoRows) || 36;
+      if (cur <= 24) break;
+      applyRows(Math.max(24, cur - need / ROWS - 0.5));
     }
+    document.documentElement.style.setProperty('--keypad-h', Math.round(kp.offsetHeight) + 'px');
   }
 
   function toggleKeypad() {
@@ -11657,19 +11681,28 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
     const s = safeStr(v).trim();
     return s.length >= 3 && s.length <= 40 && /^[0-9A-Za-z][0-9A-Za-z.\/_-]*$/.test(s) && /[0-9]/.test(s);
   }
-  // 머리글이 없을 때 열 순서 추정 — 기본은 새 양식(품명·품번·규격·재고수량),
-  // 1열이 품번인 예전 양식이면 그쪽으로 읽는다.
+  // 머리글이 없을 때 열 순서 추정 — 기본은 새 순서(품번·품명·규격·재고수량),
+  // 1열이 품명이고 2열이 품번인 파일과 예전 양식(품번·품명·전산재고·규격)도 값 생김새로 알아본다.
   function guessHeaderlessOrder(rows) {
-    let c0 = 0, c1 = 0, n = 0;
-    rows.slice(0, 300).forEach((r) => {
-      if (!r || (!safeStr(r[0]) && !safeStr(r[1]))) return;
-      n++;
-      if (looksLikeCode(r[0])) c0++;
-      if (looksLikeCode(r[1])) c1++;
-    });
-    const need = Math.max(2, Math.ceil(n * 0.6));
-    if (c0 > c1 && c0 >= need) return 'legacy';
-    return 'new';
+    const sample = rows.slice(0, 300).filter((r) => r && (safeStr(r[0]) || safeStr(r[1])));
+    const n = sample.length;
+    if (!n) return 'code';
+    const share = (f) => sample.filter(f).length / n;
+    // 숫자만 있는 칸인가 — '350×120×40' 같은 규격을 수량으로 오해하지 않도록 엄격하게 본다
+    const isNum = (v) => {
+      if (typeof v === 'number') return !isNaN(v);
+      const s = safeStr(v).replace(/[,\s\u00a0]/g, '');
+      return s !== '' && /^-?\d+(\.\d+)?$/.test(s);
+    };
+    // 1열은 품번이 아니고 2열이 품번인 파일 → 품명 · 품번 · 규격 · 재고수량
+    if (share((r) => looksLikeCode(r[1])) >= 0.6 && share((r) => looksLikeCode(r[0])) < 0.3) return 'name';
+    // 예전 양식(품번 · 품명 · 전산재고 · 규격): 3열이 숫자이고 4열은 숫자가 아닌 파일
+    const num2 = share((r) => isNum(r[2]));
+    const num3 = share((r) => isNum(r[3]));
+    const specAt3 = share((r) => safeStr(r[3]) !== '' && !isNum(r[3]));
+    if (num2 >= 0.6 && num3 < 0.2 && specAt3 >= 0.6) return 'legacyStock';
+    // 기본: 품번 · 품명 · 규격 · 재고수량
+    return 'code';
   }
   function findCol(headers, keys) {
     const norm = headers.map(normHeader);
@@ -11765,27 +11798,27 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       }
       let parsed = rowsToObjects(rows);
       if (parsed.noHeader) {
-        // 머리글 없음: 기본 열 순서는 품명 · 품번 · 규격 · 재고수량(, 기본위치).
-        // 예전 양식(1열 품번 · 2열 품명 · 3열 전산재고 · 4열 규격)도 코드 생김새로 알아본다.
+        // 머리글 없음: 기본 열 순서는 품번 · 품명 · 규격 · 재고수량(, 기본위치).
+        // 1열이 품명인 파일과 예전 양식(품번 · 품명 · 전산재고 · 규격)도 코드 생김새로 알아본다.
         const order = guessHeaderlessOrder(rows);
         const out = [];
         rows.forEach((r) => {
           if (!r) return;
           const c0 = safeStr(r[0]), c1 = safeStr(r[1]);
-          const code = safeStr(order === 'legacy' ? c0 : c1);
+          const code = safeStr(order === 'name' ? c1 : c0);
           if (!code) return;
           if (HEADER_WORDS.has(normHeader(code))) return; // 머리글 줄이 섞여 있어도 품목으로 읽지 않는다
           out.push({
             code: code,
-            name: safeStr(order === 'legacy' ? c1 : c0),
-            spec: safeStr(order === 'legacy' ? r[3] : r[2]),
-            sys: toNumber(order === 'legacy' ? r[2] : r[3]),
+            name: safeStr(order === 'name' ? c0 : c1),
+            spec: safeStr(order === 'legacyStock' ? r[3] : r[2]),
+            sys: toNumber(order === 'legacyStock' ? r[2] : r[3]),
             loc: safeStr(r[4])
           });
         });
         parsed = { rows: out, count: out.length, cols: null, order: order };
       }
-      if (!parsed.count) { toast('품번 열을 찾지 못했습니다. 품명·품번·규격·재고수량 순서로 넣어 주세요.'); return; }
+      if (!parsed.count) { toast('품번 열을 찾지 못했습니다. 품번 · 품명 · 규격 · 재고수량 순서로 넣어 주세요.'); return; }
       let added = 0, updated = 0;
       parsed.rows.forEach((r) => {
         const k = KEY(r.code);
@@ -11813,15 +11846,15 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
   }
 
   function downloadMasterSample() {
-    // 열 순서: 품명 · 품번 · 규격 · 재고수량 (, 기본위치) — 받아서 그대로 채워 넣는 양식
+    // 열 순서: 품번 · 품명 · 규격 · 재고수량 (, 기본위치) — 받아서 그대로 채워 넣는 양식
     const aoa = [
-      ['품명', '품번', '규격', '재고수량', '기본위치'],
-      ['예시 품목 A', 'ITEM-001', '350×120×40', 100, 'A-01-01'],
-      ['예시 품목 B', 'ITEM-002', '220×90×25', 50, 'A-01-02'],
-      ['예시 품목 C', 'ITEM-003', '500×300×180', 30, 'B-01-01']
+      ['품번', '품명', '규격', '재고수량', '기본위치'],
+      ['ITEM-001', '예시 품목 A', '350×120×40', 100, 'A-01-01'],
+      ['ITEM-002', '예시 품목 B', '220×90×25', 50, 'A-01-02'],
+      ['ITEM-003', '예시 품목 C', '500×300×180', 30, 'B-01-01']
     ];
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{ wch: 42 }, { wch: 14 }, { wch: 16 }, { wch: 10 }, { wch: 12 }];
+    ws['!cols'] = [{ wch: 14 }, { wch: 42 }, { wch: 16 }, { wch: 10 }, { wch: 12 }];
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, '마스터');
     downloadWorkbook(wb, 'QR재고실사_마스터_샘플.xlsx');
@@ -13526,7 +13559,7 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
       focusPoint: cam.focusPoint, manualFocus: cam.manualFocus, focusMode: (settingsOf() || {}).focusMode || '',
       zoomInit: cam.zoomInit, defaultZoom: Number(state.settings.defaultZoom) || 0
     }),
-    version: '1.5.1'
+    version: '1.5.2'
   };
 })();
 </script>
